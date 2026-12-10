@@ -37,6 +37,28 @@
     <string name="title_value_longitude">经度</string>
     <string name="title_value_accuracy">粗略精度（米）</string>
     <string name="title_value_contacts">联系人</string>
+    <!-- 设备资料：某厂商手机的 android.os.Build 字段（device_profile.lua） -->
+    <string name="title_value_manufacturer">制造商</string>
+    <string name="title_value_brand">品牌</string>
+    <string name="title_value_model">型号</string>
+    <string name="title_value_device">设备名称</string>
+    <string name="title_value_product">产品名称</string>
+    <string name="title_value_board">主板</string>
+    <string name="title_value_hardware">硬件</string>
+    <string name="title_value_bootloader">引导加载程序</string>
+    <string name="title_value_radio">基带</string>
+    <string name="title_value_soc_manufacturer">SoC 厂商</string>
+    <string name="title_value_soc_model">SoC 型号</string>
+    <string name="title_value_sku">SKU</string>
+    <string name="title_value_odm_sku">ODM SKU</string>
+    <string name="title_value_strongbox_manufacturer">StrongBox 厂商</string>
+    <string name="title_value_strongbox_model">StrongBox 型号</string>
+    <string name="title_value_build_id">构建 ID</string>
+    <string name="title_value_build_incremental">增量版本</string>
+    <string name="title_value_build_type">构建类型，如 user</string>
+    <string name="title_value_build_tags">构建标记，如 release-keys</string>
+    <string name="title_value_build_host">构建主机</string>
+    <string name="title_value_build_user">构建用户</string>
     <string name="title_global">所有应用：%1$s</string>
     <string-array name="location_types">
         <item>默认 (0, 0)</item>
@@ -483,6 +505,7 @@
     <string name="msg_no_changes">没有更改</string>
     <string name="title_hint_no_apps">%1$s · 未对任何应用限制</string>
     <string name="title_restrict">限制</string>
+    <string name="section_build">构建</string>
     <string name="section_region">地区</string>
     <string name="section_device">设备</string>
     <string name="title_tag_default">默认</string>

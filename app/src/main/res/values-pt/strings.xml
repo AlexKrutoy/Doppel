@@ -37,6 +37,28 @@
     <string name="title_value_longitude">Longitude</string>
     <string name="title_value_accuracy">Precisão aproximada (metros)</string>
     <string name="title_value_contacts">Contatos</string>
+    <!-- O perfil do dispositivo: os campos de android.os.Build de um telefone de um fabricante (device_profile.lua) -->
+    <string name="title_value_manufacturer">Fabricante</string>
+    <string name="title_value_brand">Marca</string>
+    <string name="title_value_model">Modelo</string>
+    <string name="title_value_device">Nome do dispositivo</string>
+    <string name="title_value_product">Nome do produto</string>
+    <string name="title_value_board">Placa</string>
+    <string name="title_value_hardware">Hardware</string>
+    <string name="title_value_bootloader">Bootloader</string>
+    <string name="title_value_radio">Rádio (banda base)</string>
+    <string name="title_value_soc_manufacturer">Fabricante do SoC</string>
+    <string name="title_value_soc_model">Modelo do SoC</string>
+    <string name="title_value_sku">SKU</string>
+    <string name="title_value_odm_sku">SKU do ODM</string>
+    <string name="title_value_strongbox_manufacturer">Fabricante do StrongBox</string>
+    <string name="title_value_strongbox_model">Modelo do StrongBox</string>
+    <string name="title_value_build_id">ID da build</string>
+    <string name="title_value_build_incremental">Versão incremental</string>
+    <string name="title_value_build_type">Tipo de build, como user</string>
+    <string name="title_value_build_tags">Etiquetas da build, como release-keys</string>
+    <string name="title_value_build_host">Host da build</string>
+    <string name="title_value_build_user">Utilizador da build</string>
     <string name="title_global">Todos os apps: %1$s</string>
     <string-array name="location_types">
         <item>Padrão (0, 0)</item>
@@ -584,6 +606,7 @@
     <string name="msg_no_changes">Nenhuma alteração</string>
     <string name="title_hint_no_apps">%1$s · não restringido para nenhum app</string>
     <string name="title_restrict">Restringir</string>
+    <string name="section_build">Build</string>
     <string name="section_region">Região</string>
     <string name="section_device">Dispositivo</string>
     <string name="title_tag_default">padrão</string>
