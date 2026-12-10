@@ -37,6 +37,28 @@
     <string name="title_value_longitude">Долгота</string>
     <string name="title_value_accuracy">Грубая точность (метры)</string>
     <string name="title_value_contacts">Контакты</string>
+    <!-- Профиль устройства: поля android.os.Build телефона производителя (device_profile.lua) -->
+    <string name="title_value_manufacturer">Производитель</string>
+    <string name="title_value_brand">Бренд</string>
+    <string name="title_value_model">Модель</string>
+    <string name="title_value_device">Имя устройства</string>
+    <string name="title_value_product">Имя продукта</string>
+    <string name="title_value_board">Плата</string>
+    <string name="title_value_hardware">Аппаратное обеспечение</string>
+    <string name="title_value_bootloader">Загрузчик</string>
+    <string name="title_value_radio">Радиомодуль</string>
+    <string name="title_value_soc_manufacturer">Производитель SoC</string>
+    <string name="title_value_soc_model">Модель SoC</string>
+    <string name="title_value_sku">SKU</string>
+    <string name="title_value_odm_sku">SKU ODM</string>
+    <string name="title_value_strongbox_manufacturer">Производитель StrongBox</string>
+    <string name="title_value_strongbox_model">Модель StrongBox</string>
+    <string name="title_value_build_id">Идентификатор сборки</string>
+    <string name="title_value_build_incremental">Версия инкремента</string>
+    <string name="title_value_build_type">Тип сборки, например user</string>
+    <string name="title_value_build_tags">Теги сборки, например release-keys</string>
+    <string name="title_value_build_host">Хост сборки</string>
+    <string name="title_value_build_user">Пользователь сборки</string>
     <string name="title_global">Все приложения: %1$s</string>
     <string-array name="location_types">
         <item>По умолчанию (0, 0)</item>
@@ -634,6 +656,7 @@
     <string name="title_hint_no_apps">%1$s · не ограничено ни для одного приложения</string>
     <string name="title_restrict">Ограничить</string>
     <string name="section_region">Регион</string>
+    <string name="section_build">Сборка</string>
     <string name="section_device">Устройство</string>
     <string name="title_tag_default">по умолчанию</string>
     <string name="title_tag_all_apps">все приложения</string>
