@@ -55,6 +55,8 @@
     <string name="title_value_strongbox_model">StrongBox 型号</string>
     <string name="title_value_build_id">构建 ID</string>
     <string name="title_value_build_incremental">增量版本</string>
+    <string name="title_value_first_api_level">首个 Android 版本</string>
+    <string name="title_value_security_patch">安全补丁</string>
     <string name="title_value_build_type">构建类型，如 user</string>
     <string name="title_value_build_tags">构建标记，如 release-keys</string>
     <string name="title_value_build_host">构建主机</string>
@@ -92,6 +94,7 @@
     <string name="rule_meid">14 位十六进制数字</string>
     <string name="rule_phone_number">最多 15 位数字，国际号码前加 +</string>
     <string name="rule_email">邮箱地址，最多 254 个字符</string>
+    <string name="rule_first_api_level">API 级别，如 34</string>
     <string name="msg_invalid_max">不能低于最小值（%1$s）</string>
     <string name="msg_required">必填</string>
     <string name="msg_collection_invalid">不能有逗号，名称前后不能有空格</string>

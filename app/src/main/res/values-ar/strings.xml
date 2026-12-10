@@ -55,6 +55,8 @@
     <string name="title_value_strongbox_model">طراز StrongBox</string>
     <string name="title_value_build_id">معرّف البناء</string>
     <string name="title_value_build_incremental">الإصدار التزايدي</string>
+    <string name="title_value_first_api_level">أول إصدار من Android</string>
+    <string name="title_value_security_patch">تحديث الأمان</string>
     <string name="title_value_build_type">نوع البناء، مثل user</string>
     <string name="title_value_build_tags">وسوم البناء، مثل release-keys</string>
     <string name="title_value_build_host">مضيف البناء</string>
@@ -92,6 +94,7 @@
     <string name="rule_meid">14 رقمًا ست عشريًا</string>
     <string name="rule_phone_number">حتى 15 رقمًا، مع + في البداية للرقم الدولي</string>
     <string name="rule_email">عنوان بريد إلكتروني، حتى 254 حرفًا</string>
+    <string name="rule_first_api_level">مستوى API، مثل 34</string>
     <string name="msg_invalid_max">يجب ألا تقل عن الحد الأدنى (%1$s)</string>
     <string name="msg_required">مطلوب</string>
     <string name="msg_collection_invalid">بدون فواصل، وبدون مسافات حول الاسم</string>

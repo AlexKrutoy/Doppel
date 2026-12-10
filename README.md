@@ -153,8 +153,9 @@ The details are in [hooks.json](app/src/main/assets/hooks.json).
   serial, card id and IMSI
 * **Use tracking**: fake device model and build (the fields of the phone of a maker, as set in *Build* of *Fake values*,
   unknown for the ones not set, which Android gives for a value that is not set, with the fingerprint Android makes of
-  them, no fingerprints of the partitions and no properties behind the fields), no security patch, also in the keys of
-  the app, and no key attestation, operator (the test network, or the one chosen by country in *Mobile operator* of
+  them, no fingerprints of the partitions and no properties behind the fields, the first version of Android staying the
+  real one unless you set it), no security patch unless you set one, also in the keys of the app, and no key
+  attestation, operator (the test network, or the one chosen by country in *Mobile operator* of
   *Fake values*, as if its SIM were in the device at home, also in the configuration of the app), device name, WebView user agent, kernel (the release and build of the
   newest AOSP kernel of the same version), install times of other apps,
   boot id and the folder times and inodes that tell when the device was set up; the hardware files in /sys, the
@@ -314,6 +315,12 @@ The details are in [hooks.json](app/src/main/assets/hooks.json).
 * Keys an app made with key attestation before it was restricted in *Use tracking* keep their certificates, which
   the device signed with the real security patch. From Android 12 the keys of the app keep the real patch levels in
   the authorizations keystore gives, which only an app that gets around the rules on hidden APIs reads.
+* A device which passes Play Integrity with a keybox of another device (Tricky Store and a keybox file) attests with
+  the keys and the certificate of the model that keybox came from, while *Use tracking* refuses attestation like a
+  device without attestation keys: an app which makes a key to attest fails where the device would answer. The
+  certificate also holds the model and the patch levels of that model, so set the same model in *Build* of *Fake
+  values* and, to the app which reads it, the patch in *Security patch*; a device profile of another model does not
+  agree with the certificate.
 * The notch or punch hole of the screen stays: the window insets and the status bar, which layouts use to keep content
   out of it, have its depth, and Android has no insets like these without a cutout, so the cutout itself, its place
   and size, stays too. The framework resources of the screen, which an app can look up by name, still have the real

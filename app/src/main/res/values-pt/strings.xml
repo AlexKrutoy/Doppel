@@ -55,6 +55,8 @@
     <string name="title_value_strongbox_model">Modelo do StrongBox</string>
     <string name="title_value_build_id">ID da build</string>
     <string name="title_value_build_incremental">Versão incremental</string>
+    <string name="title_value_first_api_level">Primeira versão do Android</string>
+    <string name="title_value_security_patch">Correção de segurança</string>
     <string name="title_value_build_type">Tipo de build, como user</string>
     <string name="title_value_build_tags">Etiquetas da build, como release-keys</string>
     <string name="title_value_build_host">Host da build</string>
@@ -92,6 +94,7 @@
     <string name="rule_meid">14 dígitos hexadecimais</string>
     <string name="rule_phone_number">Até 15 dígitos, com + na frente para um número internacional</string>
     <string name="rule_email">Um endereço de e-mail, até 254 caracteres</string>
+    <string name="rule_first_api_level">Um nível de API, como 34</string>
     <string name="msg_invalid_max">Não pode ser menor que o mínimo (%1$s)</string>
     <string name="msg_required">Obrigatório</string>
     <string name="msg_collection_invalid">Sem vírgulas e sem espaços em volta do nome</string>

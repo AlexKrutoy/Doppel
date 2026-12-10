@@ -39,6 +39,17 @@ public class ActivityValuesTest {
         assertEquals("1.5", ActivityValues.decimal("1.5"));
     }
 
+    // The first version of Android is an API level, like 34 of Android 14, which the property of the device holds as a
+    // number; a text, like unknown, is one no device answers
+    @Test
+    public void firstApiLevelIsANumber() {
+        assertTrue(ActivityValues.isValid("value.first_api_level", "34"));
+        assertTrue(ActivityValues.isValid("value.first_api_level", "23"));
+        assertFalse(ActivityValues.isValid("value.first_api_level", "unknown"));
+        assertFalse(ActivityValues.isValid("value.first_api_level", "0"));
+        assertFalse(ActivityValues.isValid("value.first_api_level", ""));
+    }
+
     // A location is of finite numbers in range; Infinity and NaN, which parsing takes as text, are none
     @Test
     public void locationNumbers() {

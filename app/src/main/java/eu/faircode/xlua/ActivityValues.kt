@@ -228,6 +228,10 @@ class ActivityValues : ActivityBase() {
             Field("value.strongbox_model", R.string.title_value_strongbox_model, TYPE_TEXT, "unknown"),
             Field("value.build_id", R.string.title_value_build_id, TYPE_TEXT, "unknown"),
             Field("value.build_incremental", R.string.title_value_build_incremental, TYPE_TEXT, "unknown"),
+            // No 'unknown': the first version of Android stays the real one without a value, which no profile tells,
+            // and the security patch stays not set, '', Android's answer for it; both properties are behind them
+            Field("value.first_api_level", R.string.title_value_first_api_level, TYPE_NUMBER, null),
+            Field("value.security_patch", R.string.title_value_security_patch, TYPE_TEXT, null),
             Field("value.build_type", R.string.title_value_build_type, TYPE_TEXT, "unknown"),
             Field("value.build_tags", R.string.title_value_build_tags, TYPE_TEXT, "unknown"),
             Field("value.build_host", R.string.title_value_build_host, TYPE_TEXT, "unknown"),
@@ -297,6 +301,8 @@ class ActivityValues : ActivityBase() {
                         locale.language.isNotEmpty() && tags.add(locale.toLanguageTag())
                     }
                 }
+                // The first version of Android a device shipped with, of which the property holds a number of an API
+                "value.first_api_level" -> value.toInt() in 1..99
                 "location.latitude" -> abs(finite(value)) <= 90
                 "location.longitude" -> abs(finite(value)) <= 180
                 "location.accuracy" -> finite(value) > 0
@@ -732,6 +738,7 @@ class ActivityValues : ActivityBase() {
         FakeIds.MEID -> R.string.rule_meid
         "value.phone_number" -> R.string.rule_phone_number
         "value.email" -> R.string.rule_email
+        "value.first_api_level" -> R.string.rule_first_api_level
         else -> null
     }
 

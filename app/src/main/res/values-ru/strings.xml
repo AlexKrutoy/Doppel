@@ -55,6 +55,8 @@
     <string name="title_value_strongbox_model">Модель StrongBox</string>
     <string name="title_value_build_id">Идентификатор сборки</string>
     <string name="title_value_build_incremental">Версия инкремента</string>
+    <string name="title_value_first_api_level">Первая версия Android</string>
+    <string name="title_value_security_patch">Патч безопасности</string>
     <string name="title_value_build_type">Тип сборки, например user</string>
     <string name="title_value_build_tags">Теги сборки, например release-keys</string>
     <string name="title_value_build_host">Хост сборки</string>
@@ -92,6 +94,7 @@
     <string name="rule_meid">14 шестнадцатеричных цифр</string>
     <string name="rule_phone_number">До 15 цифр, с + в начале для международного номера</string>
     <string name="rule_email">Адрес электронной почты, до 254 символов</string>
+    <string name="rule_first_api_level">Уровень API, например 34</string>
     <string name="msg_invalid_max">Не может быть меньше минимума (%1$s)</string>
     <string name="msg_required">Обязательно</string>
     <string name="msg_collection_invalid">Без запятых и без пробелов вокруг имени</string>

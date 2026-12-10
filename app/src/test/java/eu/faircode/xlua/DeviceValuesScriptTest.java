@@ -4499,6 +4499,45 @@ public class DeviceValuesScriptTest {
                 "return after(hookof('System.props', '#props'), paramof(props, {}))").arg1().toboolean());
     }
 
+    // The first version of Android and the security patch, of which a value of the profile is no 'unknown': the first
+    // version stays the real one without a value, as no profile tells the version a model shipped with, and an
+    // 'unknown' which no device answers would tell the value is faked; the patch stays not set, '', which is
+    // Android's answer for a property which is not set and what Build.VERSION.SECURITY_PATCH gives
+    @Test
+    public void firstVersionAndSecurityPatchStayRealWithoutAValue() throws Exception {
+        Globals globals = load("systemproperties_get");
+        // Without a value of the profile
+        assertTrue(fakedevice(globals, "ro.product.first_api_level", "30").isnil());
+        assertTrue(fakedevice(globals, "ro.vendor.product.first_api_level", "30").isnil());
+        assertEquals("", fakedevice(globals, "ro.build.version.security_patch", "2025-05-05").tojstring());
+        // With one, the property takes it, like the field of the patch, and a property which is the value already is
+        // no restriction, like every value the user sets
+        for (String[] c : new String[][]{{"ro.product.first_api_level", "value.first_api_level", "34"},
+                {"ro.vendor.product.first_api_level", "value.first_api_level", "34"},
+                {"ro.build.version.security_patch", "value.security_patch", "2025-08-05"},
+                {"ro.vendor.build.security_patch", "value.security_patch", "2025-08-05"}}) {
+            Varargs result = Scripts.run(globals, withProfile("real", c[0], c[1], c[2]) +
+                    "return run(hookof('SystemProperties.get/device', 'get'), param)");
+            assertTrue(c[0], result.arg1().toboolean());
+            assertEquals(c[0], c[2], result.arg(2).tojstring());
+            assertFalse(c[0], Scripts.run(globals, withProfile(c[2], c[0], c[1], c[2]) +
+                    "return run(hookof('SystemProperties.get/device', 'get'), param)").arg1().toboolean());
+        }
+        // The field Build.VERSION.SECURITY_PATCH agrees with the property, also when it is set, and stays not set
+        // without a value, like the property
+        Varargs result = Scripts.run(globals, "local param = paramof('2025-05-05', {})\n" +
+                "param.getSetting = function(self, name) assert(name == 'value.security_patch') return '2025-08-05' end\n" +
+                "return run(hookof('Build', '#SECURITY_PATCH'), param)");
+        assertTrue(result.arg1().toboolean());
+        assertEquals("2025-08-05", result.arg(2).tojstring());
+        result = Scripts.run(globals, "return run(hookof('Build', '#SECURITY_PATCH'), paramof('2025-05-05', {}))");
+        assertTrue(result.arg1().toboolean());
+        assertEquals("", result.arg(2).tojstring());
+        // A property which is not set stays not set, with the value of the profile or without one
+        Scripts.run(globals, "PROPERTIES = {}");
+        assertTrue(fakedevice(globals, "ro.product.first_api_level", "30").isnil());
+    }
+
     // The serial is the one set, else unknown
     @Test
     public void serialIsFaked() throws Exception {
@@ -4606,7 +4645,11 @@ public class DeviceValuesScriptTest {
                 {"ro.build.host", "value.build_host", "abfarm730"},
                 {"ro.build.user", "value.build_user", "android-build"},
                 {"ro.build.type", "value.build_type", "user"},
-                {"ro.build.tags", "value.build_tags", "release-keys"}};
+                {"ro.build.tags", "value.build_tags", "release-keys"},
+                {"ro.product.first_api_level", "value.first_api_level", "34"},
+                {"ro.vendor.product.first_api_level", "value.first_api_level", "34"},
+                {"ro.build.version.security_patch", "value.security_patch", "2025-08-05"},
+                {"ro.vendor.build.security_patch", "value.security_patch", "2025-08-05"}};
         for (String[] c : properties) {
             Varargs result = Scripts.run(globals, withProfile("real", c[0], c[1], c[2]) +
                     "return run(hookof('SystemProperties.get/device', 'get'), param)");

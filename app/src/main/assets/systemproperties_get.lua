@@ -19,10 +19,17 @@
 -- The fingerprint Android makes of the faked build properties (see fingerprint); also Build.FINGERPRINT
 local FINGERPRINT = {}
 
+-- A value of a property which stays the real one: the third item of a rule of DEVICE without a value of the profile,
+-- for a property which every device sets and which no profile tells, like the version Android shipped with on the
+-- device, of which 'unknown' is no answer an app knows
+local REAL = {}
+
 -- Properties behind the fields of android.os.Build with their fake values; a * matches the partition,
 -- like ro.vendor.build.id. A value of the form value.name is no value: it names the setting of the device profile
 -- which holds it (see device_profile), so the property and the field it stands behind agree, like Build.MODEL and
--- ro.product.model; without a profile the property is not set ('unknown'), like the property of a name no device sets
+-- ro.product.model; without a profile the property is not set ('unknown'), like the property of a name no device sets.
+-- A third item is what the property gives without a value of the profile, where 'unknown' is no answer: '' of the
+-- security patch, which a device which sets it and Android as not set give, and REAL of the first version of Android
 local DEVICE = {
     -- The maker, the brand and the model of the device, like Samsung, samsung and SM-S918B; the model of the
     -- attestation of keys and of the EXIF of the camera of a maker name the same values
@@ -95,11 +102,19 @@ local DEVICE = {
     -- Not set: the fingerprint of the build an update was made for, which most devices do not set, like
     -- Build.VERSION.BASE_OS, and the thumbprint, which only some makers set
     { '', { 'ro.build.version.base_os', 'ro.build.thumbprint', 'ro.*.build.thumbprint' } },
-    -- The security patch, also of the vendor, not set, which is Android's own answer for a property which is not set
-    -- (Build.VERSION.SECURITY_PATCH reads it with the default ''): a date, even rounded to a quarter, narrows down
-    -- the device and when it was updated. Key attestation, which signs the real one (the keymaster reads these
-    -- properties in its own process), is refused like by a device without attestation keys (see key_attestation).
-    { '', { 'ro.build.version.security_patch', 'ro.*.build.version.security_patch', 'ro.*.build.security_patch' } },
+    -- The security patch, also of the vendor, not set without a value of the profile, which is Android's own answer
+    -- for a property which is not set (Build.VERSION.SECURITY_PATCH reads it with the default ''): a date, even
+    -- rounded to a quarter, narrows down the device and when it was updated. A value is for the apps which ask key
+    -- attestation as well, of which the certificate of a device with attestation keys (Tricky Store and a keybox, see
+    -- key_attestation) holds osPatchLevel, which an empty answer does not agree with.
+    { 'value.security_patch', { 'ro.build.version.security_patch', 'ro.*.build.version.security_patch',
+                                'ro.*.build.security_patch' }, '' },
+    -- The first version of Android the device shipped with, like 30 of a Pixel 5 and 34 of a Pixel 8, which every
+    -- device sets and which names the model to a check which knows the version a model shipped with: it stays real
+    -- without a value of the profile, as no profile tells that version, and an unexpected 'unknown' would be an
+    -- answer no app knows. The version of the vendor partition, like ro.vendor.product.first_api_level, is the main
+    -- property too on most devices.
+    { 'value.first_api_level', { 'ro.product.first_api_level', 'ro.*.product.first_api_level' }, REAL },
     { '0', { 'ro.build.date.utc', 'ro.*.build.date.utc' } },
     -- Not set: the media performance class, which Build.VERSION.MEDIA_PERFORMANCE_CLASS of Use.Tracking gives as 0 too
     -- (generic_zero_value), as most devices have none, and which names the class, and with it the model, of the device
@@ -343,14 +358,16 @@ end
 -- The fake values by property name and the Lua patterns of the names with a *,
 -- made once because properties are read often
 local NAMES = {}
+local ORNOT = {}
 local PATTERNS = {}
 for _, rule in ipairs(DEVICE) do
     for _, name in ipairs(rule[2]) do
         if string.find(name, '*', 1, true) then
             local pattern = '^' .. string.gsub(name, '[%.%*]', { ['.'] = '%.', ['*'] = '.+' }) .. '$'
-            PATTERNS[#PATTERNS + 1] = { pattern, rule[1] }
+            PATTERNS[#PATTERNS + 1] = { pattern, rule[1], rule[3] }
         else
             NAMES[name] = rule[1]
+            ORNOT[name] = rule[3]
         end
     end
 end
@@ -371,14 +388,23 @@ end
 
 -- The value of a setting of the device profile, like value.model (see device_profile), which the app offers in the
 -- values screen for one app or for all of them, or 'unknown' without one, which is Android's answer for a property
--- which is not set; a value which names no setting stays, like the real values of a device which this script keeps and
--- the texts of it ('' of a property which is not set, generic of the cores of the runtime)
-function valueof(param, value)
+-- which is not set, or what the rule of the property gives without one, like '' of the security patch and the real
+-- value of the first version of Android (see DEVICE); a value which names no setting stays, like the real values of a
+-- device which this script keeps and the texts of it ('' of a property which is not set, generic of the cores)
+function valueof(param, value, ornot)
     if type(value) ~= 'string' or string.sub(value, 1, 6) ~= 'value.' then
         return value
     end
     local setting = param:getSetting(value)
-    return (setting ~= nil and setting ~= '' and setting or 'unknown')
+    if setting ~= nil and setting ~= '' then
+        return setting
+    end
+    -- Without a value of the profile: 'unknown', or what the rule of the property gives, like '' of the security
+    -- patch and the real value of the version which Android shipped with (see DEVICE and REAL)
+    if ornot == REAL then
+        return nil
+    end
+    return (ornot ~= nil and ornot or 'unknown')
 end
 
 -- The fake value of a device property, nil when it is not faked
@@ -387,7 +413,7 @@ function fakedevice(param, key, result)
     if key == 'ro.hardware.egl' and result == 'angle' then
         return nil
     end
-    local fake = NAMES[key]
+    local fake, ornot = NAMES[key], ORNOT[key]
     -- The variants of the modules of the hardware, like ro.hardware.gralloc=qcom and ro.boot.hardware.vulkan=adreno,
     -- name the board; flags of the same form, like ro.hardware.keystore_desede=true, which Android reads, stay
     if fake == nil and (string.find(key, '^ro%.hardware%.') or string.find(key, '^ro%.boot%.hardware%.')) then
@@ -401,7 +427,7 @@ function fakedevice(param, key, result)
     if fake == nil then
         for _, entry in ipairs(PATTERNS) do
             if string.match(key, entry[1]) then
-                fake = entry[2]
+                fake, ornot = entry[2], entry[3]
                 break
             end
         end
@@ -413,7 +439,7 @@ function fakedevice(param, key, result)
         end
         fake = fingerprint(param)
     end
-    return valueof(param, fake)
+    return valueof(param, fake, ornot)
 end
 
 -- The fingerprint Android makes of the build properties (Build.deriveFingerprint, and init sets the property so from
@@ -656,13 +682,14 @@ end
 
 function after(hook, param)
     -- The fields, set once, without an argument: Build.VERSION.SECURITY_PATCH not set, like its property, of which
-    -- Android gives the default ''
+    -- Android gives the default '' (or the value of the profile, see valueof)
     local method = hook:getMethodName()
     if method == '#SECURITY_PATCH' or FIELDS[method] ~= nil or FLAGS[method] ~= nil then
         local result = param:getResult()
         local fake
         if method == '#SECURITY_PATCH' then
-            fake = (result ~= nil and '' or nil)
+            -- Not set, like the property, of which Android gives the default '', or the value of the profile
+            fake = (result ~= nil and valueof(param, 'value.security_patch', '') or nil)
         elseif method == '#FINGERPRINT' and string.match(hook:getName(), '/(.*)$') ~= 'debugging' then
             -- The field Build.FINGERPRINT of Use.Tracking, the same as its property
             fake = ((result ~= nil and result ~= '') and fingerprint(param) or nil)
