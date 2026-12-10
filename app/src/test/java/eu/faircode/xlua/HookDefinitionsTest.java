@@ -710,12 +710,15 @@ public class HookDefinitionsTest {
 
     // The settings attribute declares the settings a script reads, which the values screen offers.
     // Scripts shared by hooks can read a setting for some of the hooks only. The suffix of package_probe is a value
-    // of the service, new each boot (see FakeIds), which nobody sets.
+    // of the service, new each boot (see FakeIds), which nobody sets. The packages an app may see (packages.visible)
+    // are read by XParam for the scripts which ask it whether a package is visible, and declared by some of their hooks.
     @Test
     public void settingsAreDeclared() throws Exception {
+        Pattern visibilityCheck = Pattern.compile("param:is(Visible|PackageVisible|UidVisible|OwnPackage|InstalledVisible|AllowedPackage)\\(");
         Pattern pattern = Pattern.compile("getSetting\\('([^']+)'\\)");
         Map<String, Set<String>> read = new HashMap<>();
         Map<String, Set<String>> declared = new HashMap<>();
+        Set<String> visibility = new HashSet<>();
         for (JSONObject hook : hooks) {
             String script = hook.getString("luaScript");
             if (!read.containsKey(script)) {
@@ -725,6 +728,8 @@ public class HookDefinitionsTest {
                     keys.add(m.group(1));
                 keys.remove(FakeIds.PROBE_SUFFIX);
                 read.put(script, keys);
+                if (visibilityCheck.matcher(read(new File(ASSETS, script.substring(1) + ".lua"))).find())
+                    visibility.add(script);
                 declared.put(script, new HashSet<>());
             }
 
@@ -732,8 +737,10 @@ public class HookDefinitionsTest {
             if (jsettings != null)
                 for (int i = 0; i < jsettings.length(); i++) {
                     String key = jsettings.getString(i);
-                    assertTrue(hook.getString("name") + " does not read " + key, read.get(script).contains(key));
-                    declared.get(script).add(key);
+                    boolean byXParam = key.equals(XParam.VISIBLE_PACKAGES) && visibility.contains(script);
+                    assertTrue(hook.getString("name") + " does not read " + key, read.get(script).contains(key) || byXParam);
+                    if (!byXParam)
+                        declared.get(script).add(key);
                 }
         }
         for (String script : read.keySet())
@@ -3914,6 +3921,24 @@ public class HookDefinitionsTest {
         for (String[] service : services) {
             check(service[0], service[1]);
             assertEquals(service[0], "Use.Tracking", hook(service[0]).getString("group"));
+        }
+        // A secure lock by the setting lock.type: the checks of the lock and of the policy of an admin, and the time to
+        // lock which the admin sets (oreo-mr1 to main, android12-release for the requirement of the device)
+        String admin = "android.app.admin.DevicePolicyManager ";
+        check("DevicePolicyManager.isActivePasswordSufficient", admin + "isActivePasswordSufficient() @device_details 28-");
+        check("DevicePolicyManager.isActivePasswordSufficientForDeviceRequirement",
+                admin + "isActivePasswordSufficientForDeviceRequirement() @device_details 31-");
+        check("DevicePolicyManager.setMaximumTimeToLock",
+                admin + "setMaximumTimeToLock(android.content.ComponentName,long) @device_details 28-");
+        for (String name : new String[]{"KeyguardManager.isDeviceSecure", "KeyguardManager.isKeyguardSecure",
+                "KeyguardManager.isDeviceSecure/user", "KeyguardManager.isDeviceSecure/device",
+                "DevicePolicyManager.getPasswordComplexity", "ITrustManager.isDeviceSecure/lock",
+                "ITrustManager.isDeviceSecure/device/lock", "IWindowManager.isKeyguardSecure/lock",
+                "IDevicePolicyManager.getPasswordComplexity/lock", "IDevicePolicyManager.getPasswordComplexity/parent/lock",
+                "DevicePolicyManager.isActivePasswordSufficient", "DevicePolicyManager.isActivePasswordSufficientForDeviceRequirement",
+                "DevicePolicyManager.setMaximumTimeToLock"}) {
+            assertEquals(name, "Use.Tracking", hook(name).getString("group"));
+            assertEquals(name, "[\"lock.type\"]", hook(name).getJSONArray("settings").toString());
         }
         // The texts of a request of the lock and biometrics, which name the lock only with a lock (android12 to main)
         String strings = "android.hardware.biometrics.BiometricManager$Strings ";

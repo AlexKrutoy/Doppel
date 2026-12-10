@@ -59,6 +59,13 @@
     <string name="title_value_build_tags">Теги сборки, например release-keys</string>
     <string name="title_value_build_host">Хост сборки</string>
     <string name="title_value_build_user">Пользователь сборки</string>
+    <string name="title_value_lock">Блокировка экрана</string>
+    <string name="title_value_operator">Мобильный оператор</string>
+    <string name="title_operator_default">По умолчанию (тестовая сеть)</string>
+    <string name="title_operator_country">Страна</string>
+    <string name="title_value_packages">Видимые приложения</string>
+    <string name="title_value_packages_hint">Пакеты, которые ограниченные приложения всё ещё видят, через запятую, например com.example.module*</string>
+    <string name="title_choose_apps">Выбрать приложения</string>
     <string name="title_global">Все приложения: %1$s</string>
     <string-array name="location_types">
         <item>По умолчанию (0, 0)</item>
@@ -69,6 +76,10 @@
         <item>По умолчанию (скрыть все)</item>
         <item>Только избранные контакты</item>
         <item>Только не избранные контакты</item>
+    </string-array>
+    <string-array name="lock_types">
+        <item>По умолчанию (нет)</item>
+        <item>Надёжная блокировка</item>
     </string-array>
 
     <string name="msg_saved">Сохранено</string>
@@ -756,6 +767,7 @@
     <string name="group_read_biometrics">Чтение биометрических датчиков</string>
     <string name="group_read_clipboard">Чтение буфера обмена</string>
     <string name="group_learn_typing">Обучение на вводе</string>
+    <string name="group_detect_screen">Обнаружение показа экрана</string>
     <string name="group_read_debugging">Чтение состояния отладки</string>
     <string name="group_read_resources">Чтение памяти и хранилища</string>
     <string name="group_read_settings">Чтение настроек устройства</string>
@@ -789,6 +801,7 @@
     <string name="group_desc_read_battery">Точный уровень заряда, зарядка и износ батареи, которые помогают узнать устройство</string>
     <string name="group_desc_read_clipboard">Содержимое буфера обмена</string>
     <string name="group_desc_learn_typing">То, чему клавиатура учится при вводе, хотя её просят этого не сохранять</string>
+    <string name="group_desc_detect_screen">Снимки экрана, запись экрана и трансляция на другой дисплей, о которых сообщается приложению</string>
     <string name="group_desc_read_debugging">Включены ли параметры разработчика и отладка по USB или Wi-Fi, а также su и Magisk</string>
     <string name="group_desc_read_resources">Точный объём памяти и хранилища и свободное место, которые помогают узнать устройство</string>
     <string name="group_desc_read_settings">Настройки вроде масштаба анимации окон, тайм-аута экрана и звука будильника, которые помогают узнать устройство</string>

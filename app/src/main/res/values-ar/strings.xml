@@ -59,6 +59,13 @@
     <string name="title_value_build_tags">وسوم البناء، مثل release-keys</string>
     <string name="title_value_build_host">مضيف البناء</string>
     <string name="title_value_build_user">مستخدم البناء</string>
+    <string name="title_value_lock">قفل الشاشة</string>
+    <string name="title_value_operator">مشغّل الهاتف المحمول</string>
+    <string name="title_operator_default">افتراضي (شبكة اختبار)</string>
+    <string name="title_operator_country">البلد</string>
+    <string name="title_value_packages">التطبيقات المرئية</string>
+    <string name="title_value_packages_hint">حزم تظل التطبيقات المقيدة تراها، مفصولة بفواصل، مثل com.example.module*</string>
+    <string name="title_choose_apps">اختيار التطبيقات</string>
     <string name="title_global">كل التطبيقات: %1$s</string>
     <string-array name="location_types">
         <item>افتراضي (0، 0)</item>
@@ -69,6 +76,10 @@
         <item>افتراضي (إخفاء الكل)</item>
         <item>جهات الاتصال المميزة بنجمة فقط</item>
         <item>جهات الاتصال غير المميزة بنجمة فقط</item>
+    </string-array>
+    <string-array name="lock_types">
+        <item>افتراضي (بدون)</item>
+        <item>قفل آمن</item>
     </string-array>
 
     <string name="msg_saved">تم الحفظ</string>
@@ -857,6 +868,7 @@
     <string name="group_read_biometrics">قراءة أجهزة الاستشعار الحيوية</string>
     <string name="group_read_clipboard">قراءة الحافظة</string>
     <string name="group_learn_typing">التعلّم من الكتابة</string>
+    <string name="group_detect_screen">اكتشاف مشاركة الشاشة</string>
     <string name="group_read_debugging">قراءة حالة تصحيح الأخطاء</string>
     <string name="group_read_resources">قراءة الذاكرة والتخزين</string>
     <string name="group_read_settings">قراءة إعدادات الجهاز</string>
@@ -890,6 +902,7 @@
     <string name="group_desc_read_battery">مستوى البطارية الدقيق وشحنها وتآكلها، مما يساعد على التعرّف على الجهاز</string>
     <string name="group_desc_read_clipboard">محتوى الحافظة</string>
     <string name="group_desc_learn_typing">ما تتعلمه لوحة المفاتيح من الكتابة، رغم أنه يُطلب منها عدم الاحتفاظ به</string>
+    <string name="group_desc_detect_screen">لقطات الشاشة وتسجيلها وبثها إلى شاشة أخرى، والتي يُبلَّغ بها التطبيق</string>
     <string name="group_desc_read_debugging">ما إذا كانت خيارات المطوّرين وتصحيح الأخطاء عبر USB أو اللاسلكي مفعّلة، وكذلك su وMagisk</string>
     <string name="group_desc_read_resources">الحجم الدقيق للذاكرة والتخزين والمساحة الفارغة، مما يساعد على التعرّف على الجهاز</string>
     <string name="group_desc_read_settings">إعدادات مثل مقياس حركة النوافذ ومهلة الشاشة وصوت المنبه، مما يساعد على التعرّف على الجهاز</string>

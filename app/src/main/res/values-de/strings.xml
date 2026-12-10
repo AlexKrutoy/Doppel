@@ -59,6 +59,13 @@
     <string name="title_value_build_tags">Build-Tags, z. B. release-keys</string>
     <string name="title_value_build_host">Build-Host</string>
     <string name="title_value_build_user">Build-Benutzer</string>
+    <string name="title_value_lock">Displaysperre</string>
+    <string name="title_value_operator">Mobilfunkanbieter</string>
+    <string name="title_operator_default">Standard (Testnetz)</string>
+    <string name="title_operator_country">Land</string>
+    <string name="title_value_packages">Sichtbare Apps</string>
+    <string name="title_value_packages_hint">Pakete, die eingeschränkte Apps weiter sehen, durch Kommas getrennt, wie com.example.module*</string>
+    <string name="title_choose_apps">Apps auswählen</string>
     <string name="title_global">Alle Apps: %1$s</string>
     <string-array name="location_types">
         <item>Standard (0, 0)</item>
@@ -69,6 +76,10 @@
         <item>Standard (alle verbergen)</item>
         <item>Nur markierte Kontakte</item>
         <item>Nur nicht markierte Kontakte</item>
+    </string-array>
+    <string-array name="lock_types">
+        <item>Standard (keine)</item>
+        <item>Sichere Sperre</item>
     </string-array>
 
     <string name="msg_saved">Gespeichert</string>
@@ -649,6 +660,7 @@
     <string name="group_read_biometrics">Biometrische Sensoren lesen</string>
     <string name="group_read_clipboard">Zwischenablage lesen</string>
     <string name="group_learn_typing">Tippen lernen</string>
+    <string name="group_detect_screen">Bildschirmfreigabe erkennen</string>
     <string name="group_read_debugging">Debugging-Status lesen</string>
     <string name="group_read_resources">Arbeitsspeicher und Speicherplatz lesen</string>
     <string name="group_read_settings">Geräteeinstellungen lesen</string>
@@ -682,6 +694,7 @@
     <string name="group_desc_read_battery">Genauer Akkustand, Ladung und Verschleiß, die helfen, das Gerät wiederzuerkennen</string>
     <string name="group_desc_read_clipboard">Inhalt der Zwischenablage</string>
     <string name="group_desc_learn_typing">Was die Tastatur beim Tippen lernt, obwohl sie gebeten wird, es nicht zu behalten</string>
+    <string name="group_desc_detect_screen">Screenshots, Bildschirmaufnahmen und Übertragung auf ein anderes Display, von denen die App erfährt</string>
     <string name="group_desc_read_debugging">Ob Entwickleroptionen und USB- oder WLAN-Debugging aktiv sind, sowie su und Magisk</string>
     <string name="group_desc_read_resources">Genaue Größe von Arbeitsspeicher und Speicherplatz und der freie Platz, die helfen, das Gerät wiederzuerkennen</string>
     <string name="group_desc_read_settings">Einstellungen wie Fensteranimationsmaßstab, Bildschirm-Timeout und Weckton, die helfen, das Gerät wiederzuerkennen</string>

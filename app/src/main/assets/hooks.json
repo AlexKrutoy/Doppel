@@ -714,6 +714,9 @@
     "returnType": "java.util.List",
     "minSdk": 28,
     "excludePackages": "android",
+    "settings": [
+      "packages.visible"
+    ],
     "luaScript": "@generic_filter_by_uid"
   },
   {
@@ -729,6 +732,9 @@
     "returnType": "java.util.List",
     "minSdk": 33,
     "excludePackages": "android",
+    "settings": [
+      "packages.visible"
+    ],
     "luaScript": "@generic_filter_by_uid"
   },
   {
@@ -744,6 +750,9 @@
     "returnType": "java.util.List",
     "minSdk": 28,
     "excludePackages": "android",
+    "settings": [
+      "packages.visible"
+    ],
     "luaScript": "@generic_filter_by_uid"
   },
   // Shared libraries name the apps which use them and the apps which declare static and SDK libraries (see features)
@@ -828,6 +837,9 @@
     "returnType": "android.content.pm.PackageInfo",
     "minSdk": 28,
     "excludePackages": "android",
+    "settings": [
+      "packages.visible"
+    ],
     "luaScript": "@package_probe"
   },
   {
@@ -844,6 +856,9 @@
     "returnType": "android.content.pm.PackageInfo",
     "minSdk": 33,
     "excludePackages": "android",
+    "settings": [
+      "packages.visible"
+    ],
     "luaScript": "@package_probe"
   },
   {
@@ -1473,6 +1488,9 @@
     "returnType": "android.content.pm.ApplicationInfo",
     "minSdk": 28,
     "excludePackages": "android",
+    "settings": [
+      "packages.visible"
+    ],
     "luaScript": "@package_probe"
   },
   {
@@ -1489,6 +1507,9 @@
     "returnType": "android.content.pm.ApplicationInfo",
     "minSdk": 33,
     "excludePackages": "android",
+    "settings": [
+      "packages.visible"
+    ],
     "luaScript": "@package_probe"
   },
   {
@@ -4442,6 +4463,9 @@
     "returnType": "java.util.List",
     "minSdk": 33,
     "excludePackages": "android",
+    "settings": [
+      "packages.visible"
+    ],
     "luaScript": "@generic_filter_by_uid"
   },
   {
@@ -13802,6 +13826,114 @@
     "returnType": "void",
     "minSdk": 28,
     "luaScript": "@keyboard_incognito"
+  },
+  // Detect screen sharing
+  // Screenshots: Activity.registerScreenCaptureCallback (Android 14+) registers one observer per activity with the
+  // activity task manager, which tells it of each screenshot of the activity; the observer is not registered, so the
+  // callbacks of the app stay registered in the app (also for their unregistration) and are never called.
+  // https://developer.android.com/about/versions/14/features/screenshot-detection
+  {
+    "collection": "Privacy",
+    "group": "Detect.Screen",
+    "name": "IActivityTaskManager.registerScreenCaptureObserver",
+    "author": "akano12",
+    "className": "android.app.IActivityTaskManager$Stub$Proxy",
+    "methodName": "registerScreenCaptureObserver",
+    "parameterTypes": [
+      "android.os.IBinder",
+      "android.app.IScreenCaptureObserver"
+    ],
+    "returnType": "void",
+    "minSdk": 34,
+    "optional": true,
+    "excludePackages": "android",
+    "luaScript": "@generic_block"
+  },
+  // Screen recording: WindowManager.addScreenRecordingCallback (Android 15+) registers one callback per process with the
+  // window manager, which answers whether a window of the app is in a recording; the callback is not registered and
+  // the answer is false, so the state the app is told is SCREEN_RECORDING_STATE_NOT_VISIBLE and never changes
+  // https://developer.android.com/about/versions/15/features#screen-recording-detection
+  {
+    "collection": "Privacy",
+    "group": "Detect.Screen",
+    "name": "IWindowManager.registerScreenRecordingCallback",
+    "author": "akano12",
+    "className": "android.view.IWindowManager$Stub$Proxy",
+    "methodName": "registerScreenRecordingCallback",
+    "parameterTypes": [
+      "android.window.IScreenRecordingCallback"
+    ],
+    "returnType": "boolean",
+    "minSdk": 35,
+    "optional": true,
+    "excludePackages": "android",
+    "luaScript": "@generic_block"
+  },
+  // Casting and mirroring: the displays other than the screens of the device, see screen_displays
+  {
+    "collection": "Privacy",
+    "group": "Detect.Screen",
+    "name": "IDisplayManager.getDisplayIds",
+    "author": "akano12",
+    "className": "android.hardware.display.IDisplayManager$Stub$Proxy",
+    "methodName": "getDisplayIds",
+    "parameterTypes": [],
+    "returnType": "int[]",
+    "minSdk": 28,
+    "maxSdk": 33,
+    "optional": true,
+    "excludePackages": "android",
+    "luaScript": "@screen_displays"
+  },
+  {
+    "collection": "Privacy",
+    "group": "Detect.Screen",
+    "name": "IDisplayManager.getDisplayIds/disabled",
+    "author": "akano12",
+    "className": "android.hardware.display.IDisplayManager$Stub$Proxy",
+    "methodName": "getDisplayIds",
+    "parameterTypes": [
+      "boolean"
+    ],
+    "returnType": "int[]",
+    "minSdk": 34,
+    "optional": true,
+    "excludePackages": "android",
+    "luaScript": "@screen_displays"
+  },
+  {
+    "collection": "Privacy",
+    "group": "Detect.Screen",
+    "name": "DisplayManagerGlobal.onDisplayEvent",
+    "author": "akano12",
+    "className": "android.hardware.display.DisplayManagerGlobal$DisplayManagerCallback",
+    "methodName": "onDisplayEvent",
+    "parameterTypes": [
+      "int",
+      "int"
+    ],
+    "returnType": "void",
+    "minSdk": 28,
+    "optional": true,
+    "excludePackages": "android",
+    "luaScript": "@screen_displays"
+  },
+  {
+    "collection": "Privacy",
+    "group": "Detect.Screen",
+    "name": "DisplayManagerGlobal.onDisplaySnapshot",
+    "author": "akano12",
+    "className": "android.hardware.display.DisplayManagerGlobal$DisplayManagerCallback",
+    "methodName": "onDisplaySnapshot",
+    "parameterTypes": [
+      "int[]",
+      "int[]"
+    ],
+    "returnType": "void",
+    "minSdk": 37,
+    "optional": true,
+    "excludePackages": "android",
+    "luaScript": "@screen_displays"
   },
   // Read identifiers
   // https://developer.android.com/reference/android/os/Build.html
@@ -30404,6 +30536,9 @@
     ],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@systemproperties_get"
   },
   {
@@ -30419,6 +30554,9 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "optional": true,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@systemproperties_get"
   },
   {
@@ -30434,6 +30572,9 @@
     ],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@systemproperties_get"
   },
   {
@@ -30449,6 +30590,9 @@
     ],
     "returnType": "int",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@systemproperties_get"
   },
   {
@@ -30464,6 +30608,9 @@
     ],
     "returnType": "long",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@systemproperties_get"
   },
   // The natives behind get(key, default), getInt and getLong, which apps reach by reflection: native_get_long any app,
@@ -30482,6 +30629,9 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "optional": true,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@systemproperties_get"
   },
   {
@@ -30498,6 +30648,9 @@
     "returnType": "int",
     "minSdk": 28,
     "optional": true,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@systemproperties_get"
   },
   {
@@ -30514,6 +30667,9 @@
     "returnType": "long",
     "minSdk": 28,
     "optional": true,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@systemproperties_get"
   },
   // The same properties in the property areas apps can read as files (/dev/__properties__), see XParam.setPropertyValues
@@ -30531,6 +30687,9 @@
     ],
     "returnType": "java.io.FileDescriptor",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@systemproperties_get"
   },
   {
@@ -30547,6 +30706,9 @@
     ],
     "returnType": "int",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@systemproperties_get"
   },
   // Properties of the model and the build of the device, which apps read when the fields of android.os.Build are restricted
@@ -31138,6 +31300,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.CharSequence",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31150,6 +31315,9 @@
     "parameterTypes": [],
     "returnType": "int",
     "minSdk": 29,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31162,6 +31330,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.CharSequence",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31174,6 +31345,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@operator_tostring"
   },
   {
@@ -31186,6 +31360,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@operator_tostring"
   },
   // The fields of a subscription, which its parcel and equals give, with the names, codes and country of the getters
@@ -31201,6 +31378,9 @@
     ],
     "returnType": "android.telephony.SubscriptionInfo",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31214,6 +31394,9 @@
     ],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31227,6 +31410,9 @@
     ],
     "returnType": "int",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31239,6 +31425,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 29,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31252,6 +31441,9 @@
     ],
     "returnType": "int",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31264,6 +31456,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 29,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31277,6 +31472,9 @@
     ],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31291,6 +31489,9 @@
     ],
     "returnType": "java.lang.String",
     "minSdk": 30,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31304,6 +31505,9 @@
     ],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31316,6 +31520,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31329,6 +31536,9 @@
     ],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31342,6 +31552,9 @@
     ],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31354,6 +31567,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31366,6 +31582,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 30,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31378,6 +31597,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31390,6 +31612,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31402,6 +31627,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31414,6 +31642,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@operator_tostring"
   },
   // The fields of a service state, which its parcel, equals and hashCode give, with the operator of the getters
@@ -31429,6 +31660,9 @@
     ],
     "returnType": "android.telephony.ServiceState",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   // The sticky broadcasts of the names the status bar shows and of the service state have the carrier as strings
@@ -31449,7 +31683,31 @@
       "android.app.IActivityManager$Stub$Proxy.registerReceiver",
       "android.app.IActivityManager$Stub$Proxy.registerReceiverWithFeature"
     ],
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@intent_createfromparcel"
+  },
+  // The configuration of the app has the codes of the operator too, which it gets from the system as a parcel, also
+  // in each change of the configuration; it is not reported, the app gets it without asking for it
+  {
+    "collection": "Privacy",
+    "group": "Use.Tracking",
+    "name": "Configuration.createFromParcel",
+    "author": "M66B, akano12",
+    "className": "android.content.res.Configuration",
+    "methodName": "CREATOR:createFromParcel",
+    "parameterTypes": [
+      "android.os.Parcel"
+    ],
+    "returnType": "android.content.res.Configuration",
+    "minSdk": 28,
+    "excludePackages": "android",
+    "usage": false,
+    "settings": [
+      "sim.operator"
+    ],
+    "luaScript": "@configuration_createfromparcel"
   },
   {
     "collection": "Privacy",
@@ -31473,6 +31731,9 @@
     "parameterTypes": [],
     "returnType": "int",
     "minSdk": 29,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31485,6 +31746,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.CharSequence",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -31497,6 +31761,9 @@
     "parameterTypes": [],
     "returnType": "int",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   // The carrier id of the codes of the SIM, without a permission
@@ -31510,6 +31777,9 @@
     "parameterTypes": [],
     "returnType": "int",
     "minSdk": 29,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   // The script runs for the paths containing boot_id and fakes /proc/sys/kernel/random/boot_id only,
@@ -33103,6 +33373,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 29,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@operator_tostring"
   },
   // The codes and names of the cells in their text, which CellInfo, the network registrations and the service state print
@@ -33118,6 +33391,9 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@operator_tostring"
   },
   {
@@ -33131,6 +33407,9 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@operator_tostring"
   },
   {
@@ -33144,6 +33423,9 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@operator_tostring"
   },
   {
@@ -33157,6 +33439,9 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@operator_tostring"
   },
   {
@@ -33170,6 +33455,9 @@
     "returnType": "java.lang.String",
     "minSdk": 29,
     "usage": false,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@operator_tostring"
   },
   {
@@ -34734,6 +35022,9 @@
     "returnType": "boolean",
     "minSdk": 28,
     "excludePackages": "android",
+    "settings": [
+      "lock.type"
+    ],
     "luaScript": "@device_details"
   },
   {
@@ -34747,6 +35038,9 @@
     "returnType": "boolean",
     "minSdk": 28,
     "excludePackages": "android",
+    "settings": [
+      "lock.type"
+    ],
     "luaScript": "@device_details"
   },
   {
@@ -34776,6 +35070,9 @@
     "returnType": "int",
     "minSdk": 29,
     "excludePackages": "android",
+    "settings": [
+      "lock.type"
+    ],
     "luaScript": "@device_details"
   },
   {
@@ -34824,6 +35121,9 @@
     "minSdk": 28,
     "optional": true,
     "excludePackages": "android",
+    "settings": [
+      "lock.type"
+    ],
     "luaScript": "@device_details"
   },
   {
@@ -34841,6 +35141,9 @@
     "minSdk": 35,
     "optional": true,
     "excludePackages": "android",
+    "settings": [
+      "lock.type"
+    ],
     "luaScript": "@device_details"
   },
   {
@@ -34921,6 +35224,9 @@
     "minSdk": 28,
     "optional": true,
     "excludePackages": "android",
+    "settings": [
+      "lock.type"
+    ],
     "luaScript": "@device_details"
   },
   // From 33: the updates of Android 13 of 2024 (like TE1A.240213.009) have only these with the device id
@@ -34939,6 +35245,9 @@
     "minSdk": 33,
     "optional": true,
     "excludePackages": "android",
+    "settings": [
+      "lock.type"
+    ],
     "luaScript": "@device_details"
   },
   {
@@ -34988,6 +35297,9 @@
     "minSdk": 28,
     "optional": true,
     "excludePackages": "android",
+    "settings": [
+      "lock.type"
+    ],
     "luaScript": "@device_details"
   },
   {
@@ -35003,6 +35315,9 @@
     "maxSdk": 29,
     "optional": true,
     "excludePackages": "android",
+    "settings": [
+      "lock.type"
+    ],
     "luaScript": "@device_details"
   },
   {
@@ -35019,6 +35334,62 @@
     "minSdk": 30,
     "optional": true,
     "excludePackages": "android",
+    "settings": [
+      "lock.type"
+    ],
+    "luaScript": "@device_details"
+  },
+  // With a secure lock (the setting lock.type) the checks of a device admin whether the lock meets its policy pass, and
+  // the time to lock it sets is not set, so Android does not shorten the screen timeout of a device without a lock
+  {
+    "collection": "Privacy",
+    "group": "Use.Tracking",
+    "name": "DevicePolicyManager.isActivePasswordSufficient",
+    "author": "akano12",
+    "className": "android.app.admin.DevicePolicyManager",
+    "methodName": "isActivePasswordSufficient",
+    "parameterTypes": [],
+    "returnType": "boolean",
+    "minSdk": 28,
+    "excludePackages": "android",
+    "settings": [
+      "lock.type"
+    ],
+    "luaScript": "@device_details"
+  },
+  {
+    "collection": "Privacy",
+    "group": "Use.Tracking",
+    "name": "DevicePolicyManager.isActivePasswordSufficientForDeviceRequirement",
+    "author": "akano12",
+    "className": "android.app.admin.DevicePolicyManager",
+    "methodName": "isActivePasswordSufficientForDeviceRequirement",
+    "parameterTypes": [],
+    "returnType": "boolean",
+    "minSdk": 31,
+    "excludePackages": "android",
+    "settings": [
+      "lock.type"
+    ],
+    "luaScript": "@device_details"
+  },
+  {
+    "collection": "Privacy",
+    "group": "Use.Tracking",
+    "name": "DevicePolicyManager.setMaximumTimeToLock",
+    "author": "akano12",
+    "className": "android.app.admin.DevicePolicyManager",
+    "methodName": "setMaximumTimeToLock",
+    "parameterTypes": [
+      "android.content.ComponentName",
+      "long"
+    ],
+    "returnType": "void",
+    "minSdk": 28,
+    "excludePackages": "android",
+    "settings": [
+      "lock.type"
+    ],
     "luaScript": "@device_details"
   },
   {
@@ -35466,6 +35837,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 29,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35478,6 +35852,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 29,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   // The text of a mode of the display lists the other refresh rates of the panel, the text of the display its exact
@@ -35533,6 +35910,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.CharSequence",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35545,6 +35925,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.CharSequence",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35557,6 +35940,9 @@
     "parameterTypes": [],
     "returnType": "int",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35569,6 +35955,9 @@
     "parameterTypes": [],
     "returnType": "int",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35581,6 +35970,9 @@
     "parameterTypes": [],
     "returnType": "int",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35593,6 +35985,9 @@
     "parameterTypes": [],
     "returnType": "int",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35605,6 +36000,9 @@
     "parameterTypes": [],
     "returnType": "int",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35617,6 +36015,9 @@
     "parameterTypes": [],
     "returnType": "int",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35629,6 +36030,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35641,6 +36045,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35653,6 +36060,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35665,6 +36075,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35677,6 +36090,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35689,6 +36105,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35701,6 +36120,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35713,6 +36135,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35725,6 +36150,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 29,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35737,6 +36165,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 29,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35749,6 +36180,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35761,6 +36195,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35773,6 +36210,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 28,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   {
@@ -35785,6 +36225,9 @@
     "parameterTypes": [],
     "returnType": "java.lang.String",
     "minSdk": 29,
+    "settings": [
+      "sim.operator"
+    ],
     "luaScript": "@test_network"
   },
   // The apps and shortcuts of another user or profile by a handle the app made itself, which tell the profile is there (user_profiles)

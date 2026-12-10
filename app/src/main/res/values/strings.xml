@@ -77,6 +77,13 @@
     <string name="title_value_build_tags">Build tags, like release-keys</string>
     <string name="title_value_build_host">Build host</string>
     <string name="title_value_build_user">Build user</string>
+    <string name="title_value_lock">Screen lock</string>
+    <string name="title_value_operator">Mobile operator</string>
+    <string name="title_operator_default">Default (test network)</string>
+    <string name="title_operator_country">Country</string>
+    <string name="title_value_packages">Visible apps</string>
+    <string name="title_value_packages_hint">Packages restricted apps still see, comma separated, like com.example.module*</string>
+    <string name="title_choose_apps">Choose apps</string>
     <string name="title_global">All apps: %1$s</string>
     <string-array name="location_types">
         <item>Default (0, 0)</item>
@@ -87,6 +94,10 @@
         <item>Default (hide all)</item>
         <item>Only starred contacts</item>
         <item>Only not starred contacts</item>
+    </string-array>
+    <string-array name="lock_types">
+        <item>Default (none)</item>
+        <item>Secure lock</item>
     </string-array>
 
     <!-- Messages -->
@@ -704,6 +715,7 @@
     <string name="group_read_biometrics">Read biometric sensors</string>
     <string name="group_read_clipboard">Read clipboard</string>
     <string name="group_learn_typing">Learn typing</string>
+    <string name="group_detect_screen">Detect screen sharing</string>
     <string name="group_read_debugging">Read debugging state</string>
     <string name="group_read_resources">Read memory and storage</string>
     <string name="group_read_settings">Read device settings</string>
@@ -738,6 +750,7 @@
     <string name="group_desc_read_battery">Exact battery level, charge and wear, which help to recognize the device</string>
     <string name="group_desc_read_clipboard">Contents of the clipboard</string>
     <string name="group_desc_learn_typing">What the keyboard learns from typing, which it is asked not to keep</string>
+    <string name="group_desc_detect_screen">Screenshots, screen recordings and casting to another display, which the app is told of</string>
     <string name="group_desc_read_debugging">Whether developer options and USB or wireless debugging are on, and su and Magisk</string>
     <string name="group_desc_read_resources">Exact size of memory and storage and the free space, which help to recognize the device</string>
     <string name="group_desc_read_settings">Settings like the window animation scale, screen timeout and alarm sound, which help to recognize the device</string>

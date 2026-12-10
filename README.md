@@ -72,7 +72,7 @@ Features
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/features-dark.svg">
-  <img src="docs/images/features-light.svg" width="100%" alt="Restrict any app: user and system apps, by group or by single hook, and new apps as soon as they are installed. Fake values: an Android ID of each developer which stays the same, or one new each boot if you choose so, no IMEI unless you set one, and the location and time zone you choose. Activity: the hooks which restricted each app, with the real and the fake value. Your own hooks: edit, import and export hook definitions, or write your own in Lua. Downloads: extra definitions that come with Doppel, like more analytics SDKs and a domain firewall. Settings: backup and restore, themes, accent colors and app icons; multi-user, free and open source.">
+  <img src="docs/images/features-light.svg" width="100%" alt="Restrict any app: user and system apps, by group or by single hook, and new apps as soon as they are installed. Fake values: an Android ID of each developer which stays the same, or one new each boot if you choose so, no IMEI unless you set one, and the location, time zone and phone of a maker you choose. Activity: the hooks which restricted each app, with the real and the fake value. Your own hooks: edit, import and export hook definitions, or write your own in Lua. Downloads: extra definitions that come with Doppel, like more analytics SDKs and a domain firewall. Settings: backup and restore, themes, accent colors and app icons; multi-user, free and open source.">
 </picture>
 
 Screenshots
@@ -151,9 +151,11 @@ The details are in [hooks.json](app/src/main/assets/hooks.json).
   no service state and an unknown type of the mobile network, except to the phone process, Settings and the system UI,
   while the ids, slots and states of the SIMs stay, and so do their rows in the telephony provider, without their
   serial, card id and IMSI
-* **Use tracking**: fake device model and build (unknown, which Android gives for a value that is not set, with the
-  fingerprint Android makes of them and no fingerprints of the partitions), no security patch, also in the keys of
-  the app, and no key attestation, operator, device name, WebView user agent, kernel (the release and build of the
+* **Use tracking**: fake device model and build (the fields of the phone of a maker, as set in *Build* of *Fake values*,
+  unknown for the ones not set, which Android gives for a value that is not set, with the fingerprint Android makes of
+  them, no fingerprints of the partitions and no properties behind the fields), no security patch, also in the keys of
+  the app, and no key attestation, operator (the test network, or the one chosen by country in *Mobile operator* of
+  *Fake values*, as if its SIM were in the device at home, also in the configuration of the app), device name, WebView user agent, kernel (the release and build of the
   newest AOSP kernel of the same version), install times of other apps,
   boot id and the folder times and inodes that tell when the device was set up; the hardware files in /sys, the
   property files of the partitions, the GPU drivers and the vendor's HAL manifests, SELinux contexts and display
@@ -210,6 +212,9 @@ The details are in [hooks.json](app/src/main/assets/hooks.json).
 * **Read clipboard**: nothing copied, except the app's own copies
 * **Learn typing**: ask the keyboard not to learn what is typed, like in incognito mode; keyboards can ignore it
 * **Read notifications**: hide the notifications and media sessions of other apps
+* **Detect screen sharing**: no screenshot callbacks (Android 14+), never in a screen recording (Android 15+), and no
+  displays other than the screens of the device, like a TV, monitor or wireless display the screen is cast or mirrored
+  to, except displays the app made or is shown on
 * **Read sync data**: hide sync data
 
 </details>
@@ -217,7 +222,8 @@ The details are in [hooks.json](app/src/main/assets/hooks.json).
 <details>
 <summary><b>Your device and apps</b> · 8 groups</summary>
 
-* **Get applications**: hide other apps, their components, widgets, accounts, install sessions, package changes,
+* **Get applications**: hide other apps, except those in *Visible apps* (*Fake values*, chosen from a list or as
+  package names, a trailing `*` matching a prefix), their components, widgets, accounts, install sessions, package changes,
   keyboards and accessibility services, also in the permission files of the system and the folders of system apps and
   overlays; the current keyboard of a hidden app becomes the one Android would choose without it and its spell checker
   the first one of the system, and when no keyboard is left the system keyboards are enabled, like Android enables them
@@ -464,6 +470,7 @@ Attribution
 * [libxposed service](https://github.com/libxposed/service). See [license](https://github.com/libxposed/service/blob/master/LICENSE) (Apache License 2.0).
 * [IBM Plex](https://github.com/IBM/plex) fonts, also in the images of this page. Copyright © 2017 IBM Corp. with Reserved Font Name "Plex". See [license](LICENSE-FONTS.txt) (SIL Open Font License 1.1).
 * [Material Symbols](https://github.com/google/material-design-icons) icons, also in the images of this page. Copyright Google LLC. See [license](https://www.apache.org/licenses/LICENSE-2.0) (Apache License 2.0).
+* The mobile operators of *Mobile operator*: the [MCC-MNC database](https://mcc-mnc.com/) of interactive digital media GmbH, and the carrier ids of the [carrier database](https://android.googlesource.com/platform/packages/providers/TelephonyProvider/+/main/assets/) of Android. Copyright (C) The Android Open Source Project. See [license](https://www.apache.org/licenses/LICENSE-2.0) (Apache License 2.0).
 
 </details>
 

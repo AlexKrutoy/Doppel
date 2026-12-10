@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -51,9 +52,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -116,14 +119,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.google.android.material.snackbar.Snackbar
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import java.security.SecureRandom
 import java.util.Locale
 import java.util.TimeZone
 import java.util.TreeSet
 import java.util.function.Consumer
 import kotlin.math.abs
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 // Fake values read by the hook scripts (param:getSetting), for all apps or for a single app;
 // each value tells which group reads it and whether that group is restricted
@@ -147,6 +150,13 @@ class ActivityValues : ActivityBase() {
         private const val TYPE_TIMEZONE = 2
         private const val TYPE_LOCATION = 3
         private const val TYPE_CONTACTS = 4
+        private const val TYPE_LOCK = 5
+        private const val TYPE_OPERATOR = 6
+
+        // The country of the editor of the mobile operator, which is not a setting of its own
+        private val OPERATOR_COUNTRY by lazy {
+            Field(Operators.SETTING + ".country", R.string.title_operator_country, TYPE_OPERATOR, null)
+        }
 
         private const val INHERIT = FakeIds.INHERIT
 
@@ -167,6 +177,7 @@ class ActivityValues : ActivityBase() {
         // Dropdown positions to setting values; the first item is no value, which for an app means the value of all apps
         private val LOCATION_VALUES = arrayOf<String?>(null, "set", "coarse")
         private val CONTACTS_VALUES = arrayOf<String?>(null, "1", "0")
+        private val LOCK_VALUES = arrayOf<String?>(null, "secure")
 
         private data class Field(
             val key: String,
@@ -195,6 +206,7 @@ class ActivityValues : ActivityBase() {
             Section(R.string.section_region),
             Field("value.timezone", R.string.title_value_timezone, TYPE_TIMEZONE, "UTC"),
             Field("value.locale", R.string.title_value_locale, TYPE_TEXT, "en-US"),
+            Field(Operators.SETTING, R.string.title_value_operator, TYPE_OPERATOR, null),
             // The device profile: the fields of android.os.Build, which an app reads to see the phone it runs on,
             // with the value of a field which is not set, 'unknown', Android's property of no value
             // (see device_profile.lua and systemproperties_get, which fakes the properties behind them)
@@ -222,7 +234,9 @@ class ActivityValues : ActivityBase() {
             Field("value.build_user", R.string.title_value_build_user, TYPE_TEXT, "unknown"),
             Section(R.string.section_device),
             Field("features.keep", R.string.title_value_features, TYPE_TEXT, null),
-            Field("contacts.starred", R.string.title_value_contacts, TYPE_CONTACTS, null)
+            Field("contacts.starred", R.string.title_value_contacts, TYPE_CONTACTS, null),
+            Field("lock.type", R.string.title_value_lock, TYPE_LOCK, null),
+            Field(XParam.VISIBLE_PACKAGES, R.string.title_value_packages, TYPE_TEXT, null)
         )
 
         @JvmStatic
@@ -313,7 +327,8 @@ class ActivityValues : ActivityBase() {
         }
 
         private fun isDropdown(field: Field): Boolean =
-            field.type == TYPE_LOCATION || field.type == TYPE_CONTACTS
+            field.type == TYPE_LOCATION || field.type == TYPE_CONTACTS || field.type == TYPE_LOCK ||
+                    field.type == TYPE_OPERATOR
 
         // The location type which the script uses the value for, null when it is always used
         private fun locationTypeOf(key: String): String? = when (key) {
@@ -360,6 +375,8 @@ class ActivityValues : ActivityBase() {
     private var errorKey by mutableStateOf<String?>(null)
     private var errorText by mutableStateOf<String?>(null)
     private var focusKey by mutableStateOf<String?>(null) // A value switched on, whose field takes the keyboard
+    // The apps of the picker of the visible apps while it is open, by label, see AppsPicker
+    private var pickerApps by mutableStateOf<List<XApp>?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -551,6 +568,8 @@ class ActivityValues : ActivityBase() {
     private fun setOwn(field: Field, own: Boolean) {
         if (FakeIds.isId(field.key))
             modes[field.key] = if (own) FakeIds.FIXED else INHERIT
+        else if (field.type == TYPE_OPERATOR)
+            drafts[field.key] = if (own) startOperator() else ""
         else if (isDropdown(field)) {
             val options = dropdownValues(field)
             val index = if (own) {
@@ -584,16 +603,40 @@ class ActivityValues : ActivityBase() {
         if (field.title == 0) field.key else getString(field.title)
 
     private fun dropdownValues(field: Field): List<String?> =
-        (if (field.type == TYPE_LOCATION) LOCATION_VALUES else CONTACTS_VALUES).toList()
+        when (field.type) {
+            TYPE_LOCATION -> LOCATION_VALUES
+            TYPE_LOCK -> LOCK_VALUES
+            else -> CONTACTS_VALUES
+        }.toList()
+
+    private fun appLocale(): java.util.Locale = resources.configuration.locales[0]
 
     // The first item is no value, which for an app means the value for all apps, when there is one
     private fun dropdownLabels(field: Field): List<String> {
         val names = resources.getStringArray(
-            if (field.type == TYPE_LOCATION) R.array.location_types else R.array.contacts_types
+            when (field.type) {
+                TYPE_LOCATION -> R.array.location_types
+                TYPE_LOCK -> R.array.lock_types
+                else -> R.array.contacts_types
+            }
         )
         val global = dropdownValues(field).indexOf(globals[field.key])
         if (global > 0) names[0] = getString(R.string.title_global, names[global])
         return names.toList()
+    }
+
+    // The operator of a value, like "Germany · Telekom.de (262 01)", the test network for none
+    private fun operatorLabel(value: String?): String =
+        Operators.parse(value)?.let { Operators.label(this, it, appLocale()) }
+            ?: getString(R.string.title_operator_default)
+
+    // The operator an app's own value starts with: the one of all apps, else the main one of the country of the
+    // language of the app, else the first of all
+    private fun startOperator(): String {
+        Operators.parse(globals[Operators.SETTING])?.let { return it.value }
+        val country = appLocale().country.lowercase(java.util.Locale.ROOT)
+        if (Operators.of(this, country).isNotEmpty()) return Operators.first(this, country).value
+        return Operators.table(this).operators.first().value
     }
 
     private fun selectDropdown(field: Field, label: String) {
@@ -651,6 +694,10 @@ class ActivityValues : ActivityBase() {
                     pill = R.string.title_mode_boot
                 }
             }
+        } else if (field.type == TYPE_OPERATOR) {
+            val entered = value(field)
+            if (entered == null && !global) tag = R.string.title_tag_all_apps
+            shown = operatorLabel(entered ?: if (global) null else globals[field.key])
         } else if (isDropdown(field)) {
             val labels = dropdownLabels(field)
             val index = dropdownValues(field).indexOf(value(field)).coerceAtLeast(0)
@@ -822,7 +869,11 @@ class ActivityValues : ActivityBase() {
     private fun fieldHint(field: Field): String? {
         val needed = locationTypeOf(field.key)
         if (needed == null)
-            return if (field.key == "features.keep") getString(R.string.title_value_features_hint) else null
+            return when (field.key) {
+                "features.keep" -> getString(R.string.title_value_features_hint)
+                XParam.VISIBLE_PACKAGES -> getString(R.string.title_value_packages_hint)
+                else -> null
+            }
         if (needed == locationType()) return null
         val titles = resources.getStringArray(R.array.location_types)
         return getString(R.string.title_value_used_with, titles[LOCATION_VALUES.indexOf(needed)])
@@ -1207,6 +1258,7 @@ class ActivityValues : ActivityBase() {
                 Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
                     when {
                         FakeIds.isId(field.key) -> ModeEditor(field, mode, error)
+                        field.type == TYPE_OPERATOR -> OperatorValue(field, global, error)
                         isDropdown(field) -> SelectValue(
                             field,
                             dropdownLabels(field)[dropdownValues(field).indexOf(drafts[field.key].orEmpty())
@@ -1224,6 +1276,19 @@ class ActivityValues : ActivityBase() {
                             onPick = { setDraft(field, it) },
                             onText = { setDraft(field, it) }
                         )
+                        field.key == XParam.VISIBLE_PACKAGES -> {
+                            TextValue(field, drafts[field.key].orEmpty(), error, fieldHint(field))
+                            TextButton(onClick = { openPicker() }) {
+                                Icon(painterResource(R.drawable.ic_apps), null, Modifier.size(18.dp))
+                                Spacer(Modifier.size(4.dp))
+                                Text(stringResource(R.string.title_choose_apps))
+                            }
+                            pickerApps?.let { apps ->
+                                AppsPicker(apps, drafts[field.key].orEmpty(),
+                                    onDismiss = { pickerApps = null },
+                                    onPick = { setDraft(field, it); pickerApps = null })
+                            }
+                        }
                         else -> TextValue(field, drafts[field.key].orEmpty(), error, fieldHint(field))
                     }
 
@@ -1269,6 +1334,88 @@ class ActivityValues : ActivityBase() {
                 }
             }
         }
+    }
+
+    // The installed apps for the picker of the visible apps, by label, without the app itself, which sees itself
+    private fun openPicker() {
+        val context = applicationContext
+        val own = packageName
+        Ui.submit(Ui.Task {
+            val apps = Data.getApps(context)
+                .filter { it.packageName != own && !it.isSystemServer() }
+                .distinctBy { it.packageName }
+                .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label ?: it.packageName })
+            runOnUiThread { pickerApps = apps }
+        }) { ex -> runOnUiThread { errorText = ex.toString() } }
+    }
+
+    // A choice of apps for the visible apps: the packages chosen replace the names of the field, and the entries with
+    // a wildcard and the packages which are not installed stay, since the list cannot show them
+    @Composable
+    private fun AppsPicker(apps: List<XApp>, text: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+        val entries = remember(text) { text.split(',').map { it.trim() }.filter { it.isNotEmpty() } }
+        val installed = remember(apps) { apps.mapTo(HashSet()) { it.packageName } }
+        var chosen by remember(text) { mutableStateOf(entries.filter { it in installed }.toSet()) }
+        var query by remember { mutableStateOf("") }
+        val shown = apps.filter {
+            query.isBlank() || (it.label ?: "").contains(query, true) || it.packageName.contains(query, true) ||
+                    it.uid.toString() == query.trim()
+        }
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text(stringResource(R.string.title_value_packages)) },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        Modifier.fillMaxWidth(),
+                        placeholder = { Text(stringResource(R.string.title_search_apps)) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp)
+                    )
+                    LazyColumn(Modifier.padding(top = 8.dp).heightIn(max = 420.dp)) {
+                        items(shown, key = { it.packageName }) { app ->
+                            val checked = app.packageName in chosen
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                                    .toggleable(value = checked, role = Role.Checkbox) {
+                                        chosen = if (it) chosen + app.packageName else chosen - app.packageName
+                                    },
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                AppIcon(app.packageName, app.icon, 32.dp)
+                                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                                    Text(app.label ?: app.packageName, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(
+                                        app.packageName,
+                                        style = MaterialTheme.typography.bodySmall.copy(
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontFamily = Mono,
+                                            textDirection = TextDirection.Ltr
+                                        ),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                Checkbox(checked = checked, onCheckedChange = null)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val kept = entries.filter { it !in installed }
+                    val picked = apps.map { it.packageName }.filter { it in chosen }
+                    onPick((kept + picked).distinct().joinToString(","))
+                }) { Text(stringResource(android.R.string.ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
+            }
+        )
     }
 
     // The choice of how an identifier gets its value: fixed, like all apps (for an app) or new each boot
@@ -1493,9 +1640,9 @@ class ActivityValues : ActivityBase() {
         ) {
             OutlinedTextField(
                 value = text,
+                // Typing filters the options
                 onValueChange = { value ->
                     onText?.invoke(value)
-                    if (!timezone) return@OutlinedTextField
                     menu = value.isNotEmpty()
                 },
                 Modifier.fillMaxWidth().padding(top = 10.dp)
@@ -1541,6 +1688,42 @@ class ActivityValues : ActivityBase() {
                 focusKey = null
             }
         }
+    }
+
+    // A country, then one of its operators; choosing a country chooses its main operator, the first item of the
+    // countries is no value, which for an app means the value for all apps. Typing in the country filters the countries
+    @Composable
+    private fun OperatorValue(field: Field, global: Boolean, error: String?) {
+        val locale = appLocale()
+        val operator = Operators.parse(value(field))
+        val countries = Operators.countries(this, locale)
+        val inherited = if (global) null else Operators.parse(globals[field.key])
+        val none = if (inherited == null) getString(R.string.title_operator_default)
+        else getString(R.string.title_global, Operators.label(this, inherited, locale))
+        val labels = listOf(none) + countries.map { it.name }
+        var query by remember(field.key) { mutableStateOf<String?>(null) }
+        SelectValue(
+            OPERATOR_COUNTRY,
+            query ?: operator?.let { Operators.countryName(this, it.country, locale) } ?: none,
+            query?.let { typed -> labels.drop(1).filter { it.contains(typed.trim(), ignoreCase = true) } } ?: labels,
+            null,
+            onPick = { label ->
+                query = null
+                val index = labels.indexOf(label)
+                setDraft(field, if (index <= 0) null else Operators.first(this, countries[index - 1].code).value)
+            },
+            onText = { query = it }
+        )
+        if (operator == null) return
+        val operators = Operators.of(this, operator.country)
+        SelectValue(
+            field,
+            operator.label,
+            operators.map { it.label },
+            error,
+            onPick = { label -> operators.firstOrNull { it.label == label }?.let { setDraft(field, it.value) } },
+            onText = null
+        )
     }
 
     @Composable
