@@ -1930,7 +1930,7 @@ public class ValueScriptsTest {
         String[][] cases = {
                 // script, result, restricted, fake
                 {"generic_null_value", "'x'", "true", null}, {"generic_null_value", "nil", "false", null},
-                {"generic_unknown_value", "'x'", "true", "unknown"}, {"generic_unknown_value", "nil", "false", null},
+                {"device_profile", "'x'", "true", "unknown"}, {"device_profile", "nil", "false", null},
                 {"generic_true_value", "false", "true", "true"}, {"generic_true_value", "true", "false", "true"},
                 {"generic_zero_value", "5", "true", "0"}, {"generic_zero_value", "0", "false", "0"},
                 {"generic_empty_text", "'x'", "true", ""}, {"generic_empty_text", "''", "false", ""},

@@ -426,8 +426,8 @@ public class FakeValuesAgreeTest {
     @Test
     public void fingerprint() throws Exception {
         String real = "google/shiba/shiba:14/UQ1A.240205.004/11269751:user/release-keys";
-        Globals unknown = load("generic_unknown_value");
-        Function<String, String> field = name -> run(unknown, "fakeof('Build." + name + "', '#" + name + "', 'x')");
+        Globals profile = load("device_profile");
+        Function<String, String> field = name -> run(profile, "fakeof('Build." + name + "', '#" + name + "', 'x')");
         String expected = field.apply("BRAND") + "/" + field.apply("PRODUCT") + "/" + field.apply("DEVICE") + ":14/" +
                 field.apply("ID") + "/" + field.apply("INCREMENTAL") + ":" + field.apply("TYPE") + "/" + field.apply("TAGS");
         assertEquals("unknown/unknown/unknown:14/unknown/unknown:unknown/unknown", expected);

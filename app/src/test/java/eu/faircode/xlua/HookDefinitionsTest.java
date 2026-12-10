@@ -224,6 +224,50 @@ public class HookDefinitionsTest {
         }
     }
 
+    // The fields of android.os.Build, which an app reads to see the device it runs on, take the device profile of the
+    // values screen: each field has its own setting, the script reads it (value.*), and the app offers it for one app
+    // or for all apps, so the build of the device, also its maker and its SoC, are changed while the app runs (see
+    // device_profile.lua and ActivityValues). Fields Android makes of the other fields, like FINGERPRINT, and fields
+    // which are no part of a phone of a maker, like TIME, keep their script
+    @Test
+    public void buildFieldsTakeTheDeviceProfile() throws Exception {
+        // The definition of a field, the setting it takes, the method it hooks, and the versions of Android it is on
+        String[][] fields = {
+                {"Build.BOARD", "value.board", "android.os.Build #BOARD()", "28-"},
+                {"Build.BOOTLOADER", "value.bootloader", "android.os.Build #BOOTLOADER()", "28-"},
+                {"Build.BRAND", "value.brand", "android.os.Build #BRAND()", "28-"},
+                {"Build.DEVICE", "value.device", "android.os.Build #DEVICE()", "28-"},
+                {"Build.DISPLAY", "value.build_id", "android.os.Build #DISPLAY()", "28-"},
+                {"Build.HARDWARE", "value.hardware", "android.os.Build #HARDWARE()", "28-"},
+                {"Build.HOST", "value.build_host", "android.os.Build #HOST()", "28-"},
+                {"Build.ID", "value.build_id", "android.os.Build #ID()", "28-"},
+                {"Build.MANUFACTURER", "value.manufacturer", "android.os.Build #MANUFACTURER()", "28-"},
+                {"Build.MODEL", "value.model", "android.os.Build #MODEL()", "28-"},
+                {"Build.PRODUCT", "value.product", "android.os.Build #PRODUCT()", "28-"},
+                {"Build.RADIO", "value.radio", "android.os.Build #RADIO()", "28-"},
+                {"Build.TAGS", "value.build_tags", "android.os.Build #TAGS()", "28-"},
+                {"Build.TYPE", "value.build_type", "android.os.Build #TYPE()", "28-"},
+                {"Build.USER", "value.build_user", "android.os.Build #USER()", "28-"},
+                {"Build.SOC_MANUFACTURER", "value.soc_manufacturer", "android.os.Build #SOC_MANUFACTURER()", "31-"},
+                {"Build.SOC_MODEL", "value.soc_model", "android.os.Build #SOC_MODEL()", "31-"},
+                {"Build.SKU", "value.sku", "android.os.Build #SKU()", "31-"},
+                {"Build.ODM_SKU", "value.odm_sku", "android.os.Build #ODM_SKU()", "31-"},
+                {"Build.VERSION.INCREMENTAL", "value.build_incremental", "android.os.Build$VERSION #INCREMENTAL()", "28-"},
+                {"Build.getRadioVersion", "value.radio", "android.os.Build getRadioVersion()", "28-"},
+                {"Build.STRONGBOX_MANUFACTURER", "value.strongbox_manufacturer",
+                        "android.os.Build #STRONGBOX_MANUFACTURER()", "37-"},
+                {"Build.STRONGBOX_MODEL", "value.strongbox_model", "android.os.Build #STRONGBOX_MODEL()", "37-"}};
+        for (String[] field : fields) {
+            check(field[0], field[2] + " @device_profile " + field[3]);
+            assertEquals(field[0], "[\"" + field[1] + "\"]", hook(field[0]).getJSONArray("settings").toString());
+        }
+        // The fingerprint is made of the fields above, so it stays the one Android makes of them (see systemproperties_get)
+        check("Build.FINGERPRINT", "android.os.Build #FINGERPRINT() @systemproperties_get 28-");
+        check("Build.VERSION.SECURITY_PATCH", "android.os.Build$VERSION #SECURITY_PATCH() @systemproperties_get 28-");
+        check("Build.TIME", "android.os.Build #TIME() @generic_zero_value 28-");
+        check("Build.VERSION.BASE_OS", "android.os.Build$VERSION #BASE_OS() @generic_empty_text 28-");
+    }
+
     @Test
     public void scriptsExistAndCompile() throws Exception {
         Set<String> referenced = new HashSet<>();

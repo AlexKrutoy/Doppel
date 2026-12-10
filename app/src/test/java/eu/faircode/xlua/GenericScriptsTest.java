@@ -47,14 +47,16 @@ public class GenericScriptsTest {
     // Lua tables stand for the collections of the results, with the class they are an instance of
     // and whether they are empty, which is all the script reads of them
     private static final String STUBS = String.join("\n",
-            "function hookof(returnType)",
-            "  return { getReturnType = function(self) return returnType end }",
+            "function hookof(returnType, method)",
+            "  return { getReturnType = function(self) return returnType end,",
+            "    getMethodName = function(self) return method end }",
             "end",
             // A param with a result, which tells whether a result was set
             "function paramof(result)",
             "  return { result = result, set = false,",
             "    getResult = function(self) return self.result end,",
             "    setResult = function(self, value) self.result = value self.set = true end,",
+            "    getSetting = function(self, name) return nil end,",
             "    isInstance = function(self, object, name)",
             "      if type(object) == 'table' then",
             "        return object.kind == name or (name == 'java.util.Collection' and object.kind ~= nil)",
@@ -291,11 +293,11 @@ public class GenericScriptsTest {
         assertFalse(result.arg(2).toboolean());
     }
 
-    // No value stays, like Build.getRadioVersion of a device without a radio, while a value becomes unknown, which
-    // Android gives for a property which is not set
+    // No value stays, like Build.getRadioVersion of a device without a radio, while a value becomes the 'unknown' of a
+    // field without a setting, which Android gives for a property which is not set (see device_profile)
     @Test
     public void emptyValuesStayUnknownValuesAreFaked() throws Exception {
-        Globals globals = load("generic_unknown_value");
+        Globals globals = load("device_profile");
         for (String value : new String[]{"''", "nil"}) {
             Varargs result = Scripts.run(globals, "local param = paramof(" + value + ")\n" +
                     "local restricted = after(hookof('java.lang.String'), param)\n" +

@@ -423,7 +423,7 @@ public class DeviceValuesScriptTest {
 
         // The flags of the type agree with Build.TYPE in every order the hooks of the fields run in, also the flags
         // before TYPE, like by their names: with Use.Tracking none is set, its TYPE being 'unknown', with Read.Debugging
-        // only IS_USER; the TYPE of Use.Tracking is generic_unknown_value
+        // only IS_USER; the TYPE of Use.Tracking is generic_unknown_value, which device_profile replaces
         Scripts.run(globals, String.join("\n",
                 "function install(order)",
                 "  VALUES = {}",
@@ -4492,6 +4492,56 @@ public class DeviceValuesScriptTest {
         assertEquals("ABC123", Scripts.run(globals, "local param = paramof('unknown', {})\n" +
                 "param.getSetting = function(self, name) assert(name == 'value.serial') return 'ABC123' end\n" +
                 "return run(hookof('Build.SERIAL', 'SERIAL'), param)").arg(2).tojstring());
+    }
+
+    // The fields of android.os.Build follow the device profile of the values screen: a field takes the value of its own
+    // setting (value.*), which the app offers for one app or for all apps, and 'unknown' without one, Android's value
+    // of a property which is not set (see device_profile)
+    @Test
+    public void buildFieldsFollowTheDeviceProfile() throws Exception {
+        Globals globals = load("device_profile");
+        // method, setting, a value of the device profile of a Pixel 8 Pro, which a phone of a maker answers
+        String[][] fields = {
+                {"#BOARD", "value.board", "shiba"}, {"#BOOTLOADER", "value.bootloader", "slider-1.2-10983700"},
+                {"#BRAND", "value.brand", "google"}, {"#DEVICE", "value.device", "husky"},
+                {"#MANUFACTURER", "value.manufacturer", "Google"}, {"#MODEL", "value.model", "Pixel 8 Pro"},
+                {"#PRODUCT", "value.product", "husky"}, {"#HARDWARE", "value.hardware", "shiba"},
+                {"#HOST", "value.build_host", "abfarm730"}, {"#USER", "value.build_user", "android-build"},
+                {"#ID", "value.build_id", "AP4A.250105.002"}, {"#DISPLAY", "value.build_id", "AP4A.250105.002"},
+                {"#INCREMENTAL", "value.build_incremental", "11861006"}, {"#TYPE", "value.build_type", "user"},
+                {"#TAGS", "value.build_tags", "release-keys"}, {"#SOC_MODEL", "value.soc_model", "Tensor G3"},
+                {"#SOC_MANUFACTURER", "value.soc_manufacturer", "Google"}, {"#SKU", "value.sku", "GLOBAL"},
+                {"#ODM_SKU", "value.odm_sku", "GLOBAL"}, {"#STRONGBOX_MANUFACTURER", "value.strongbox_manufacturer", "Google"},
+                {"#STRONGBOX_MODEL", "value.strongbox_model", "StrongBox"}, {"#RADIO", "value.radio", "g5300g-230512"},
+                {"getRadioVersion", "value.radio", "g5300g-230512"}};
+        for (String[] c : fields) {
+            // The other settings of the profile are not set, so only the field of this one takes a value
+            Varargs result = Scripts.run(globals, "local settings = { ['" + c[1] + "'] = '" + c[2] + "' }\n" +
+                    "local param = paramof('real', {})\n" +
+                    "param.getSetting = function(self, name) return settings[name] end\n" +
+                    "return run(hookof('Build', '" + c[0] + "'), param)");
+            assertTrue(c[0], result.arg1().toboolean());
+            assertEquals(c[0], c[2], result.arg(2).tojstring());
+            // Like every value the user sets, a field which is that value already is no restriction
+            assertFalse(c[0], Scripts.run(globals, "local settings = { ['" + c[1] + "'] = '" + c[2] + "' }\n" +
+                    "local param = paramof('" + c[2] + "', {})\n" +
+                    "param.getSetting = function(self, name) return settings[name] end\n" +
+                    "return run(hookof('Build', '" + c[0] + "'), param)").arg1().toboolean());
+        }
+        // A field without a setting is 'unknown' like before, also when other fields of the profile are set
+        Varargs result = Scripts.run(globals, "local settings = { ['value.model'] = 'Pixel 8 Pro' }\n" +
+                "local param = paramof('real', {})\n" +
+                "param.getSetting = function(self, name) return settings[name] end\n" +
+                "return run(hookof('Build', '#BRAND'), param)");
+        assertTrue(result.arg1().toboolean());
+        assertEquals("unknown", result.arg(2).tojstring());
+        // The settings of the fields, which the values screen offers, see the hooks of Use.Tracking
+        for (String key : new String[]{"value.model", "value.brand", "value.manufacturer", "value.device", "value.product",
+                "value.board", "value.hardware", "value.bootloader", "value.radio", "value.build_id",
+                "value.build_incremental", "value.build_type", "value.build_tags", "value.build_host", "value.build_user",
+                "value.soc_model", "value.soc_manufacturer", "value.sku", "value.odm_sku", "value.strongbox_manufacturer",
+                "value.strongbox_model"})
+            assertTrue(key, Scripts.read("device_profile").contains("getSetting('" + key + "')"));
     }
 
     // Sizes of /proc/meminfo of 2 TB and more, which string.format('%d') of LuaJ wraps, stay whole
