@@ -20,33 +20,59 @@
 local FINGERPRINT = {}
 
 -- Properties behind the fields of android.os.Build with their fake values; a * matches the partition,
--- like ro.vendor.build.id
+-- like ro.vendor.build.id. A value of the form value.name is no value: it names the setting of the device profile
+-- which holds it (see device_profile), so the property and the field it stands behind agree, like Build.MODEL and
+-- ro.product.model; without a profile the property is not set ('unknown'), like the property of a name no device sets
 local DEVICE = {
-    { 'unknown', { 'ro.product.model', 'ro.product.*.model', 'ro.product.brand', 'ro.product.*.brand',
-                   'ro.product.manufacturer', 'ro.product.*.manufacturer', 'ro.product.device',
-                   'ro.product.*.device', 'ro.product.name', 'ro.product.*.name', 'ro.product.board',
-                   'ro.product.*.board', 'ro.soc.model', 'ro.soc.manufacturer', 'ro.hardware',
-                   'ro.boot.hardware', 'ro.boot.hardware.platform', 'ro.board.platform',
-                   'ro.boot.hardware.sku', 'ro.boot.product.hardware.sku', 'ro.boot.vbmeta.digest',
-                   'ro.boot.vbmeta.public_key_digest',
-                   'ro.bootloader', 'ro.boot.bootloader', 'ro.build.expect.bootloader',
-                   'gsm.version.baseband', 'ro.build.expect.baseband', 'ro.product.marketname',
-                   'ro.product.*.marketname', 'ro.config.marketing_name', 'ro.vendor.oplus.market.name',
-                   'ro.oppo.market.name',
-                   -- The same of partitions in front, like ro.vendor.product.model, and the camera (EXIF) of Samsung
-                   'ro.*.product.model', 'ro.*.product.manufacturer', 'ro.*.product.brand', 'ro.*.product.device',
-                   'ro.*.product.name', 'persist.sys.exif.model',
-                   -- The chip (SoC) by vendors: like ro.vendor.soc.model, Exynos, Qualcomm and MediaTek
-                   'ro.*.soc.*', 'ro.chipname', 'ro.hardware.chipname', 'ro.vendor.qti.soc_model',
-                   'ro.vendor.qti.soc_name', 'ro.mediatek.platform', 'ro.vendor.mediatek.platform',
-                   -- The family of the GPU (adreno, mali), which the EGL and Vulkan loaders read natively
-                   'ro.hardware.egl', 'ro.hardware.vulkan',
-                   -- The model of key attestation, the vendor of the radio interface layer
-                   'ro.product.model_for_attestation', 'ro.product.brand_for_attestation',
-                   'ro.product.name_for_attestation', 'ro.product.device_for_attestation',
-                   'ro.product.manufacturer_for_attestation', 'gsm.version.ril-impl',
-                   -- The versions of ROMs of makers, which name the maker
-                   -- The revision of the board and the device it boots from, which name the board
+    -- The maker, the brand and the model of the device, like Samsung, samsung and SM-S918B; the model of the
+    -- attestation of keys and of the EXIF of the camera of a maker name the same values
+    { 'value.manufacturer', { 'ro.product.manufacturer', 'ro.product.*.manufacturer', 'ro.*.product.manufacturer',
+                              'ro.product.manufacturer_for_attestation' } },
+    { 'value.brand', { 'ro.product.brand', 'ro.product.*.brand', 'ro.*.product.brand',
+                       'ro.product.brand_for_attestation' } },
+    { 'value.model', { 'ro.product.model', 'ro.product.*.model', 'ro.*.product.model',
+                       'ro.product.model_for_attestation', 'persist.sys.exif.model' } },
+    -- The device and the product of the build, like shiba and shiba, which the fingerprint of the build names too;
+    -- the product of the build is the device of it (ro.build.product)
+    { 'value.device', { 'ro.product.device', 'ro.product.*.device', 'ro.*.product.device',
+                        'ro.product.device_for_attestation', 'ro.build.product' } },
+    { 'value.product', { 'ro.product.name', 'ro.product.*.name', 'ro.*.product.name',
+                         'ro.product.name_for_attestation' } },
+    -- The board of the device and the hardware of it, like shiba and tensor
+    { 'value.board', { 'ro.product.board', 'ro.product.*.board' } },
+    { 'value.hardware', { 'ro.hardware', 'ro.boot.hardware', 'ro.boot.hardware.platform' } },
+    -- The bootloader and the radio of the device, like ripcurrent and g5300q-, which the build expects of an update
+    { 'value.bootloader', { 'ro.bootloader', 'ro.boot.bootloader', 'ro.build.expect.bootloader' } },
+    { 'value.radio', { 'gsm.version.baseband', 'ro.build.expect.baseband' } },
+    -- The chip (SoC) of the device and the maker of the chip, like Google: the maker first, so that a name with
+    -- model in it is taken for the model of the chip (ro.vendor.soc.model.part_name); the rest are the names the
+    -- chip has by its maker, like ro.vendor.qti.soc_model of Qualcomm and ro.mediatek.platform of MediaTek
+    { 'value.soc_manufacturer', { 'ro.soc.manufacturer', 'ro.*.soc.manufacturer' } },
+    { 'value.soc_model', { 'ro.soc.model', 'ro.*.soc.model', 'ro.*.soc.*', 'ro.chipname', 'ro.hardware.chipname',
+                           'ro.vendor.qti.soc_model', 'ro.vendor.qti.soc_name', 'ro.mediatek.platform',
+                           'ro.vendor.mediatek.platform' } },
+    -- The SKU of the device and of the maker of it, like b0 and 208 (Build.SKU and Build.ODM_SKU)
+    { 'value.sku', { 'ro.boot.hardware.sku' } },
+    { 'value.odm_sku', { 'ro.boot.product.hardware.sku' } },
+    -- The StrongBox of the key store, like Google: the fields of Build read these properties with the default
+    -- 'unsupported', which no device names in the property itself
+    { 'value.strongbox_manufacturer', { 'ro.strongbox.manufacturer' } },
+    { 'value.strongbox_model', { 'ro.strongbox.model' } },
+    -- The id, the incremental, the host (the machine the build was made on) and the user it built as, like
+    -- UQ1A.240205.004, 11269751, abfarm and android-build
+    { 'value.build_id', { 'ro.build.id', 'ro.*.build.id', 'ro.build.legacy.id' } },
+    { 'value.build_incremental', { 'ro.build.version.incremental', 'ro.*.build.version.incremental' } },
+    { 'value.build_host', { 'ro.build.host' } },
+    { 'value.build_user', { 'ro.build.user' } },
+    -- The market name of the device, which no field of android.os.Build holds, like 'Galaxy S23 Ultra' of Samsung,
+    -- the digests of the verified boot, which a device without one does not set, the family of the GPU (adreno,
+    -- mali), which the EGL and Vulkan loaders read natively, the vendor of the radio interface layer, the platform
+    -- of the board, the revision of the board and the device it boots from, which name the board, and the versions
+    -- of ROMs of makers, which name the maker
+    { 'unknown', { 'ro.product.marketname', 'ro.product.*.marketname', 'ro.config.marketing_name',
+                   'ro.vendor.oplus.market.name', 'ro.oppo.market.name', 'ro.board.platform',
+                   'ro.boot.vbmeta.digest', 'ro.boot.vbmeta.public_key_digest',
+                   'ro.hardware.egl', 'ro.hardware.vulkan', 'gsm.version.ril-impl',
                    'ro.revision', 'ro.boot.revision', 'ro.boot.bootdevice',
                    'ro.miui.ui.version.name', 'ro.miui.ui.version.code', 'ro.build.version.emui',
                    'ro.build.version.oneui', 'ro.build.version.opporom', 'ro.vivo.os.version',
@@ -56,11 +82,14 @@ local DEVICE = {
     { 'generic', { 'dalvik.vm.isa.arm64.variant', 'dalvik.vm.isa.arm.variant' } },
     { 'x86_64', { 'dalvik.vm.isa.x86_64.variant' } },
     { 'x86', { 'dalvik.vm.isa.x86.variant' } },
-    { 'unknown', { 'ro.build.id', 'ro.*.build.id', 'ro.build.legacy.id',
-                   'ro.build.display.id', 'ro.build.version.incremental', 'ro.*.build.version.incremental',
-                   'ro.build.host', 'ro.build.user', 'ro.build.tags',
-                   'ro.*.build.tags', 'ro.build.type', 'ro.*.build.type', 'ro.build.description',
-                   'ro.build.flavor', 'ro.build.product', 'ro.build.date', 'ro.*.build.date' } },
+    -- The type and the tags of the build, which the flags of the debugging hooks turn into a user build (see
+    -- userbuild), of the device profile, like the fields of Build (see device_profile), and the display id, which the
+    -- field Build.DISPLAY holds and which a user build signed with release keys names by the id of the build
+    { 'value.build_type', { 'ro.build.type', 'ro.*.build.type' } },
+    { 'value.build_tags', { 'ro.build.tags', 'ro.*.build.tags' } },
+    { 'value.build_id', { 'ro.build.display.id' } },
+    -- The description, the flavor and the date of the build, which name the build too
+    { 'unknown', { 'ro.build.description', 'ro.build.flavor', 'ro.build.date', 'ro.*.build.date' } },
     -- Also the partitions, which every device of Android 10 and later has in Build.getFingerprintedPartitions
     { FINGERPRINT, { 'ro.build.fingerprint', 'ro.build.legacy.fingerprint', 'ro.*.build.fingerprint' } },
     -- Not set: the fingerprint of the build an update was made for, which most devices do not set, like
@@ -306,8 +335,20 @@ function operator(key, result)
     return table.concat(items, ',')
 end
 
+-- The value of a setting of the device profile, like value.model (see device_profile), which the app offers in the
+-- values screen for one app or for all of them, or 'unknown' without one, which is Android's answer for a property
+-- which is not set; a value which names no setting stays, like the real values of a device which this script keeps and
+-- the texts of it ('' of a property which is not set, generic of the cores of the runtime)
+function valueof(param, value)
+    if type(value) ~= 'string' or string.sub(value, 1, 6) ~= 'value.' then
+        return value
+    end
+    local setting = param:getSetting(value)
+    return (setting ~= nil and setting ~= '' and setting or 'unknown')
+end
+
 -- The fake value of a device property, nil when it is not faked
-function fakedevice(key, result)
+function fakedevice(param, key, result)
     -- ANGLE as the driver of the system names no GPU, and GraphicsEnvironment sets ANGLE up by it in Java
     if key == 'ro.hardware.egl' and result == 'angle' then
         return nil
@@ -336,19 +377,28 @@ function fakedevice(key, result)
         if result == nil or result == '' then
             return nil
         end
-        fake = fingerprint()
+        fake = fingerprint(param)
     end
-    return fake
+    return valueof(param, fake)
 end
 
--- The fingerprint Android makes of the build properties when they are not set (Build.deriveFingerprint, and init sets
--- the property so from Android 10): of the unknown fields and the release, which stays real, like
--- unknown/unknown/unknown:14/unknown/unknown:unknown/unknown; init takes release_or_codename from Android 12, which is
--- the release on a release build.
-function fingerprint()
+-- The fingerprint Android makes of the build properties (Build.deriveFingerprint, and init sets the property so from
+-- Android 10), brand/product/device:release/id/incremental:type/tags, which Build.FINGERPRINT holds too: of the fields
+-- of the device profile (see device_profile), so the field and the property agree, of the unknown fields without a
+-- profile, and the release, which stays real, like unknown/unknown/unknown:14/unknown/unknown:unknown/unknown; init
+-- takes release_or_codename from Android 12, which is the release on a release build.
+function fingerprint(param)
     local version = luajava.bindClass('android.os.Build$VERSION')
     local release = (version.SDK_INT >= 31 and version.RELEASE_OR_CODENAME or version.RELEASE)
-    return 'unknown/unknown/unknown:' .. release .. '/unknown/unknown:unknown/unknown'
+    -- The properties the fields of the fingerprint are named by (see DEVICE), so it stays the only place which holds them
+    local fields = { 'ro.product.brand', 'ro.product.name', 'ro.product.device', 'ro.build.id',
+                     'ro.build.version.incremental', 'ro.build.type', 'ro.build.tags' }
+    local values = {}
+    for _, name in ipairs(fields) do
+        values[#values + 1] = valueof(param, NAMES[name] or 'unknown')
+    end
+    return values[1] .. '/' .. values[2] .. '/' .. values[3] .. ':' .. release .. '/' .. values[4] .. '/' ..
+            values[5] .. ':' .. values[6] .. '/' .. values[7]
 end
 
 -- The number of a property value, like SystemProperties.getInt and getLong parse it (android::base::ParseInt):
@@ -375,7 +425,7 @@ function typed(hook, param, key, result, method)
     local fake
     local name = string.match(hook:getName(), '/(.*)$')
     if name == 'device' then
-        fake = fakedevice(key, '')
+        fake = fakedevice(param, key, '')
     elseif name == 'debugging' and type(DEBUGGING[key]) == 'string' then
         fake = DEBUGGING[key]
     elseif name == 'serial' and (iccid(key) or deviceid(key)) then
@@ -510,7 +560,7 @@ function area(hook, param)
         elseif name == 'operator' and OPERATOR[key] ~= nil then
             fake = operator(key, properties[index + 1])
         elseif name == 'device' then
-            fake = fakedevice(key, properties[index + 1])
+            fake = fakedevice(param, key, properties[index + 1])
         elseif name == 'debugging' and DEBUGGING[key] ~= nil then
             fake = fakedebugging(key, properties[index + 1], '')
         elseif name == 'debugging' then
@@ -559,7 +609,9 @@ local FLAGS = { ['#IS_DEBUGGABLE'] = true, ['#IS_ENG'] = true, ['#IS_USERDEBUG']
 -- false in case they run after it.
 function flag(hook, param, method)
     if string.match(hook:getName(), '/(.*)$') ~= 'debugging' then
-        param:putValue('Build.TYPE', 'unknown', nil)
+        -- The type of the device profile, which the field Build.TYPE of Use.Tracking holds (see device_profile), so
+        -- the flags agree with it: 'unknown' without a profile, which the field gives then too
+        param:putValue('Build.TYPE', valueof(param, 'value.build_type'), nil)
         return false
     elseif method ~= '#IS_USER' then
         return false
@@ -579,7 +631,7 @@ function after(hook, param)
             fake = (result ~= nil and '' or nil)
         elseif method == '#FINGERPRINT' and string.match(hook:getName(), '/(.*)$') ~= 'debugging' then
             -- The field Build.FINGERPRINT of Use.Tracking, the same as its property
-            fake = ((result ~= nil and result ~= '') and fingerprint() or nil)
+            fake = ((result ~= nil and result ~= '') and fingerprint(param) or nil)
         elseif FIELDS[method] ~= nil then
             fake = userbuild(FIELDS[method], result)
         else
@@ -619,7 +671,7 @@ function after(hook, param)
     end
     -- The default, of a property which is not set or set to it (see isset); the variant device runs for all of ro.,
     -- so only its faked properties are checked
-    if result == empty and ((name == 'device' and fakedevice(key, result) == nil) or not isset(param, key)) then
+    if result == empty and ((name == 'device' and fakedevice(param, key, result) == nil) or not isset(param, key)) then
         return false
     end
 
@@ -673,7 +725,7 @@ function after(hook, param)
     elseif name == 'device' then
         -- Like the fields of android.os.Build; an empty fake is what get gives for a property which is not set, which
         -- is '' also for a null default (SystemProperties_getSS)
-        local fake = fakedevice(key, result)
+        local fake = fakedevice(param, key, result)
         if fake == '' then
             fake = empty or ''
         end

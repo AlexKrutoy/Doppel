@@ -59,11 +59,12 @@ public class SystemPropertiesFilterTest {
         for (int i = 1; i <= values.length(); i++)
             add.invoke(filter, values.get(i).checkjstring());
 
-        // Each faked property of the device passes, a * being a partition
+        // Each faked property of the device passes, a * being a partition; a value of the form value.name names the
+        // setting of the device profile which holds the fake, not a property (see DEVICE)
         String script = Scripts.read("systemproperties_get").replace("\r\n", "\n");
         int start = script.indexOf("local DEVICE = {");
         String device = script.substring(start, script.indexOf("\n}\n", start));
-        Matcher m = Pattern.compile("'([a-z]+\\.[A-Za-z0-9_.*-]+)'").matcher(device);
+        Matcher m = Pattern.compile("'(?!value\\.)([a-z]+\\.[A-Za-z0-9_.*-]+)'").matcher(device);
         int keys = 0;
         while (m.find()) {
             String key = m.group(1).replace("*", "vendor");

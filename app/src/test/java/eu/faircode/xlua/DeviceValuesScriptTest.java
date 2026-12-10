@@ -21,6 +21,7 @@ package eu.faircode.xlua;
 
 import org.junit.Test;
 import org.luaj.vm2.Globals;
+import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.Varargs;
 import org.luaj.vm2.lib.jse.CoerceJavaToLua;
 
@@ -87,6 +88,12 @@ public class DeviceValuesScriptTest {
         return Scripts.load(script, STUBS);
     }
 
+    // The fake value of a property of the device as the hooks of the script call it, without a value of the device
+    // profile set (see buildFieldsFollowTheDeviceProfile of the fields)
+    private static LuaValue fakedevice(Globals globals, String key, String result) throws Exception {
+        return Scripts.run(globals, "return fakedevice(paramof(nil, {}), '" + key + "', '" + result + "')").arg1();
+    }
+
     @Test
     public void propertiesOfTheDeviceAreFaked() throws Exception {
         Globals globals = load("systemproperties_get");
@@ -97,22 +104,22 @@ public class DeviceValuesScriptTest {
                 "ro.vendor.soc.model.part_name", "ro.hardware.chipname", "ro.chipname", "ro.vendor.qti.soc_model",
                 "ro.mediatek.platform", "ro.hardware.egl", "ro.hardware.vulkan", "ro.boot.hardware.vulkan",
                 "ro.hardware.gralloc", "ro.hardware.power", "ro.boot.hardware.revision", "ro.revision", "ro.boot.bootdevice"})
-            assertEquals(key, "unknown", Scripts.run(globals, "return fakedevice('" + key + "', 'x')").arg1().tojstring());
+            assertEquals(key, "unknown", fakedevice(globals, key, "x").tojstring());
         // Flags and numbers of the same form stay, like ro.hardware.keystore_desede, which AndroidKeyStore reads
         for (String[] c : new String[][]{{"ro.hardware.keystore_desede", "true"}, {"ro.hardware.virtual_device", "1"}})
-            assertTrue(c[0], Scripts.run(globals, "return fakedevice('" + c[0] + "', '" + c[1] + "')").arg1().isnil());
+            assertTrue(c[0], fakedevice(globals, c[0], c[1]).isnil());
         // The cores the runtime compiles for: generic of ARM, the default variant of x86
-        assertEquals("generic", Scripts.run(globals, "return fakedevice('dalvik.vm.isa.arm64.variant', 'cortex-a78')").arg1().tojstring());
-        assertEquals("x86_64", Scripts.run(globals, "return fakedevice('dalvik.vm.isa.x86_64.variant', 'kabylake')").arg1().tojstring());
+        assertEquals("generic", fakedevice(globals, "dalvik.vm.isa.arm64.variant", "cortex-a78").tojstring());
+        assertEquals("x86_64", fakedevice(globals, "dalvik.vm.isa.x86_64.variant", "kabylake").tojstring());
         // Not all properties of the hardware, WallpaperManager reads ro.boot.hardware.color
-        assertTrue(Scripts.run(globals, "return fakedevice('ro.boot.hardware.color', 'x')").arg1().isnil());
-        assertTrue(Scripts.run(globals, "return fakedevice('ro.product.first_api_level', '34')").arg1().isnil());
+        assertTrue(fakedevice(globals, "ro.boot.hardware.color", "x").isnil());
+        assertTrue(fakedevice(globals, "ro.product.first_api_level", "34").isnil());
         // Nor the ABIs apps load code with, nor the launch level, which TelephonyManager reads too
         for (String key : new String[]{"ro.vendor.product.cpu.abilist", "ro.vendor.api_level", "ro.vendor.qti.soc_id"})
-            assertTrue(key, Scripts.run(globals, "return fakedevice('" + key + "', 'x')").arg1().isnil());
+            assertTrue(key, fakedevice(globals, key, "x").isnil());
         // The GPU family is faked: the EGL and Vulkan loaders read the properties natively, which the hooks do not
         // change; ANGLE as the driver of the system stays, which GraphicsEnvironment checks in Java to set it up
-        assertTrue(Scripts.run(globals, "return fakedevice('ro.hardware.egl', 'angle')").arg1().isnil());
+        assertTrue(fakedevice(globals, "ro.hardware.egl", "angle").isnil());
         // A property of the device not starting with ro. is faked by get too
         assertEquals("unknown", Scripts.run(globals, "return run(hookof('SystemProperties.get/device', 'get'), " +
                 "paramof('SM-S918B', { [0] = 'persist.sys.exif.model' }))").arg(2).tojstring());
@@ -128,7 +135,7 @@ public class DeviceValuesScriptTest {
         // The security patch level, also of the vendor, not set: get gives empty, and the default of get(key, default)
         for (String key : new String[]{"ro.build.version.security_patch", "ro.vendor.build.security_patch",
                 "ro.system.build.version.security_patch"})
-            assertEquals(key, "", Scripts.run(globals, "return fakedevice('" + key + "', '2025-05-05')").arg1().tojstring());
+            assertEquals(key, "", fakedevice(globals, key, "2025-05-05").tojstring());
         Varargs result = Scripts.run(globals, "return run(hookof('SystemProperties.get/device', 'get'), " +
                 "paramof('2025-05-05', { [0] = 'ro.build.version.security_patch' }))");
         assertTrue(result.arg1().toboolean());
