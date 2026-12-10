@@ -19,7 +19,7 @@
 -- The user agent of a WebView contains the device model and firmware build, like
 -- '(Linux; Android 15; Pixel 9 Build/AP4A.250105.002; wv)', which Chromium reads from the properties: they become the
 -- fake Build.MODEL and Build.ID, '(Linux; Android 15; unknown Build/unknown; wv)', which Chromium makes of the fake
--- properties too (see generic_unknown_value and systemproperties_get), also for WebSettings.getDefaultUserAgent, which
+-- properties too (see device_profile and systemproperties_get), also for WebSettings.getDefaultUserAgent, which
 -- apps send with their own requests. A user agent without the build, like the reduced one of Android 17
 -- ('Android 10; K'), stays. Without a model, which Chromium and RuntimeInit (the user agent of Dalvik) leave out for a
 -- build that is not a release, none is added.

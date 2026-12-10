@@ -16,7 +16,7 @@
 -- Copyright 2026 akano12
 
 -- The version of the DRM plugin, like 19.0.1@AV1A.240428.001 of Widevine, ends with the build of the firmware,
--- like Build.ID, which is faked: it ends with the fake one (unknown, see generic_unknown_value), so it agrees with
+-- like Build.ID, which is faked: it ends with the fake one (unknown, see device_profile), so it agrees with
 -- Build.ID; the version of the plugin itself stays, apps check it.
 -- The build information of OEMCrypto of Widevine (oemCryptoBuildInformation) is JSON from OEMCrypto 18, of which
 -- soc_vendor and soc_model name the maker and the model, like samsung and SM-S938U1 on devices of Qualcomm, which
@@ -38,7 +38,7 @@ function after(hook, param)
         end
         fake = version .. '@unknown'
     elseif property == 'oemCryptoBuildInformation' then
-        -- An empty value stays empty, like in generic_unknown_value
+        -- An empty value stays empty, like in device_profile
         fake = string.gsub(result, '("soc_vendor"%s*:%s*")[^"]+"', '%1unknown"')
         fake = string.gsub(fake, '("soc_model"%s*:%s*")[^"]+"', '%1unknown"')
     else

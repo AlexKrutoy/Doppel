@@ -552,7 +552,7 @@ local FIELDS = { ['#TYPE'] = 'ro.build.type', ['#TAGS'] = 'ro.build.tags', ['#FI
 local FLAGS = { ['#IS_DEBUGGABLE'] = true, ['#IS_ENG'] = true, ['#IS_USERDEBUG'] = true, ['#IS_USER'] = true }
 
 -- The flags of the type are of Build.TYPE ("user".equals(TYPE) for IS_USER), which Use.Tracking gives as 'unknown'
--- (generic_unknown_value), so none is set, and Read.Debugging as user (see usertype), so IS_USER is set unless the type
+-- (device_profile), so none is set, and Read.Debugging as user (see usertype), so IS_USER is set unless the type
 -- is 'unknown' by Use.Tracking; a build which is not debuggable for Read.Debugging. The hooks of the fields run once,
 -- by the order of their names (getAssignedHooks of XProvider), so the flags before TYPE: the hooks of Use.Tracking
 -- leave a mark of their type for the one of Read.Debugging, which else looks at the type as it is, and set IS_USER

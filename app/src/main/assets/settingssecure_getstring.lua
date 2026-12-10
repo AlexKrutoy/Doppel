@@ -684,7 +684,7 @@ function fakesetting(param, name, key, result)
         return true, fake
     elseif name == 'device_name' and key == 'device_name' then
         -- The name of the device, which users set, often with their own name: the model, which Android gives when
-        -- the user did not set one, the fake Build.MODEL (see generic_unknown_value)
+        -- the user did not set one, the fake Build.MODEL (see device_profile)
         if result == 'unknown' then
             return false
         end

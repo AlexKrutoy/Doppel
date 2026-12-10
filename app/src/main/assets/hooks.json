@@ -29563,7 +29563,10 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.board"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29577,7 +29580,10 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.bootloader"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29591,7 +29597,10 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.brand"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29605,7 +29614,10 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.device"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29619,7 +29631,10 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.build_id"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29647,7 +29662,10 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.hardware"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29661,7 +29679,10 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.build_host"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29675,7 +29696,10 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.build_id"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29689,7 +29713,10 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.manufacturer"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29703,7 +29730,10 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.model"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29717,7 +29747,10 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.product"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29731,7 +29764,10 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.radio"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29745,7 +29781,10 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.build_tags"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29773,7 +29812,10 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.build_type"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29787,7 +29829,10 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.build_user"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29800,7 +29845,10 @@
     "returnType": "java.lang.String",
     "minSdk": 31,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.soc_manufacturer"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29813,7 +29861,10 @@
     "returnType": "java.lang.String",
     "minSdk": 31,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.soc_model"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29826,7 +29877,10 @@
     "returnType": "java.lang.String",
     "minSdk": 31,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.sku"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29839,7 +29893,10 @@
     "returnType": "java.lang.String",
     "minSdk": 31,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.odm_sku"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -29852,7 +29909,10 @@
     "returnType": "java.lang.String",
     "minSdk": 28,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.build_incremental"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -30309,7 +30369,10 @@
     ],
     "returnType": "java.lang.String",
     "minSdk": 28,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.radio"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -35343,7 +35406,10 @@
     "returnType": "java.lang.String",
     "minSdk": 37,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.strongbox_manufacturer"
+    ],
+    "luaScript": "@device_profile"
   },
   {
     "collection": "Privacy",
@@ -35356,7 +35422,10 @@
     "returnType": "java.lang.String",
     "minSdk": 37,
     "usage": false,
-    "luaScript": "@generic_unknown_value"
+    "settings": [
+      "value.strongbox_model"
+    ],
+    "luaScript": "@device_profile"
   },
   // The version of the camera hardware names its image processor and sensors, without the permission of the camera
   // (camera_characteristics)

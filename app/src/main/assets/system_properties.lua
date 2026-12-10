@@ -44,7 +44,7 @@ function after(hook, param)
 
     local agent = props:get('http.agent')
     if agent ~= nil then
-        -- Like RuntimeInit makes it of the fake Build.MODEL and Build.ID (unknown, see generic_unknown_value), with
+        -- Like RuntimeInit makes it of the fake Build.MODEL and Build.ID (unknown, see device_profile), with
         -- the model only for a release build, so the agent agrees with Build
         local fake, count = string.gsub(agent, '(; Android [^;)]*); [^;)]* Build/[^)]*%)$', '%1; unknown Build/unknown)')
         if count == 0 then
