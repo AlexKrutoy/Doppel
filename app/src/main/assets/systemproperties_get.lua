@@ -101,6 +101,9 @@ local DEVICE = {
     -- properties in its own process), is refused like by a device without attestation keys (see key_attestation).
     { '', { 'ro.build.version.security_patch', 'ro.*.build.version.security_patch', 'ro.*.build.security_patch' } },
     { '0', { 'ro.build.date.utc', 'ro.*.build.date.utc' } },
+    -- Not set: the media performance class, which Build.VERSION.MEDIA_PERFORMANCE_CLASS of Use.Tracking gives as 0 too
+    -- (generic_zero_value), as most devices have none, and which names the class, and with it the model, of the device
+    { '0', { 'ro.odm.build.media_performance_class' } },
 }
 
 -- The properties of the serial, like Build.SERIAL, and of the operator, like TelephonyManager.getNetworkOperator

@@ -1316,6 +1316,11 @@ public class DeviceValuesScriptTest {
         assertTrue(result.arg1().toboolean());
         assertEquals(0, result.arg(2).toint());
 
+        // The media performance class, which Build.VERSION.MEDIA_PERFORMANCE_CLASS of Use.Tracking gives as 0
+        result = typed(globals, "getInt", "ro.odm.build.media_performance_class", "33", "0");
+        assertTrue(result.arg1().toboolean());
+        assertEquals(0, result.arg(2).toint());
+
         // A fake which is no number gives the default
         result = typed(globals, "getLong", "ro.build.version.incremental", "12025142", "-1");
         assertTrue(result.arg1().toboolean());

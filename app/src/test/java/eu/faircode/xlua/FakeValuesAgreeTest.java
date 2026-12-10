@@ -482,6 +482,18 @@ public class FakeValuesAgreeTest {
                     "', { '" + key + "' })"));
             assertEquals(key, key + "=", area(properties, "BlockGuardOs.open/device", "{}", key, real));
         }
+
+        // The media performance class, which Build.VERSION.MEDIA_PERFORMANCE_CLASS of Use.Tracking gives as 0, as most
+        // devices have none, is 0 in its property too, which names the class, and with it the model, of the device
+        Globals zero = load("generic_zero_value");
+        assertEquals(0, Scripts.run(zero, "local param = paramof(34, {}, {})\n" +
+                "param.getException = function(self) return nil end\n" +
+                "after(hookof('Build.VERSION.MEDIA_PERFORMANCE_CLASS', '#MEDIA_PERFORMANCE_CLASS'), param)\n" +
+                "return param.result").arg1().toint());
+        String key = "ro.odm.build.media_performance_class";
+        assertEquals("0", run(properties, "fakeof('SystemProperties.get/device', 'get', '207', { '" + key + "' })"));
+        assertEquals("0", run(properties, "fakeof('SystemProperties.get.default/device', 'get', '207', { '" + key + "', 'def' })"));
+        assertEquals("0", run(properties, "fakeof('SystemProperties.get.default/device', 'get', '207', { '" + key + "' })"));
     }
 
     // The model, the build and the security patch in the property areas the app reads as files, like
