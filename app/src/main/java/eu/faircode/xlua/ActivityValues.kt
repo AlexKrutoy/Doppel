@@ -280,6 +280,9 @@ class ActivityValues : ActivityBase() {
         // (SettingsProvider.java at android-7.1.2_r1, and at android-9.0.0_r1 the step of settings version 136)
         private val ANDROID_ID_RULE = Regex("[0-9a-f]{1,$ANDROID_ID_MAX}")
 
+        // The date of a security patch, like 2025-08-05, the form Android and the makers set
+        private val PATCH_RULE = Regex("\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])")
+
         // The time zones of Java, which a call of getAvailableIDs would copy each time
         private val TIMEZONES: List<String> by lazy { TimeZone.getAvailableIDs().asList() }
 
@@ -301,8 +304,10 @@ class ActivityValues : ActivityBase() {
                         locale.language.isNotEmpty() && tags.add(locale.toLanguageTag())
                     }
                 }
-                // The first version of Android a device shipped with, of which the property holds a number of an API
+                // The first version of Android a device shipped with, of which the property holds a number of an API,
+                // and the security patch, of which it holds a date, like Android updates it
                 "value.first_api_level" -> value.toInt() in 1..99
+                "value.security_patch" -> value.matches(PATCH_RULE)
                 "location.latitude" -> abs(finite(value)) <= 90
                 "location.longitude" -> abs(finite(value)) <= 180
                 "location.accuracy" -> finite(value) > 0
@@ -739,6 +744,7 @@ class ActivityValues : ActivityBase() {
         "value.phone_number" -> R.string.rule_phone_number
         "value.email" -> R.string.rule_email
         "value.first_api_level" -> R.string.rule_first_api_level
+        "value.security_patch" -> R.string.rule_security_patch
         else -> null
     }
 

@@ -95,6 +95,7 @@
     <string name="rule_phone_number">最多 15 位数字，国际号码前加 +</string>
     <string name="rule_email">邮箱地址，最多 254 个字符</string>
     <string name="rule_first_api_level">API 级别，如 34</string>
+    <string name="rule_security_patch">日期，如 2025-08-05</string>
     <string name="msg_invalid_max">不能低于最小值（%1$s）</string>
     <string name="msg_required">必填</string>
     <string name="msg_collection_invalid">不能有逗号，名称前后不能有空格</string>

@@ -95,6 +95,7 @@
     <string name="rule_phone_number">Bis zu 15 Ziffern, mit vorangestelltem + für eine internationale Nummer</string>
     <string name="rule_email">Eine E-Mail-Adresse, bis zu 254 Zeichen</string>
     <string name="rule_first_api_level">Eine API-Ebene, z. B. 34</string>
+    <string name="rule_security_patch">Ein Datum, z. B. 2025-08-05</string>
     <string name="msg_invalid_max">Darf nicht unter dem Minimum (%1$s) liegen</string>
     <string name="msg_required">Erforderlich</string>
     <string name="msg_collection_invalid">Keine Kommas und keine Leerzeichen um den Namen</string>

@@ -50,6 +50,19 @@ public class ActivityValuesTest {
         assertFalse(ActivityValues.isValid("value.first_api_level", ""));
     }
 
+    // The security patch is the date Android and the makers set, like 2025-08-05, which an app may parse; a value of
+    // another form is one no device answers
+    @Test
+    public void securityPatchIsADate() {
+        assertTrue(ActivityValues.isValid("value.security_patch", "2025-08-05"));
+        assertTrue(ActivityValues.isValid("value.security_patch", "2024-12-31"));
+        assertFalse(ActivityValues.isValid("value.security_patch", "2025-13-05"));
+        assertFalse(ActivityValues.isValid("value.security_patch", "2025-00-05"));
+        assertFalse(ActivityValues.isValid("value.security_patch", "2025-8-5"));
+        assertFalse(ActivityValues.isValid("value.security_patch", "unknown"));
+        assertFalse(ActivityValues.isValid("value.security_patch", ""));
+    }
+
     // A location is of finite numbers in range; Infinity and NaN, which parsing takes as text, are none
     @Test
     public void locationNumbers() {
