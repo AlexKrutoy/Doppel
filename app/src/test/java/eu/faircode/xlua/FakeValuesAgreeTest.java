@@ -445,6 +445,27 @@ public class FakeValuesAgreeTest {
                     key + "' })"));
             assertEquals(key, key + "=" + expected, area(properties, "BlockGuardOs.open/device", "{}", key, real));
         }
+        // With a device profile in the app, the fields of the profile script and the fingerprint of the properties are
+        // those of the profile: the property of the fingerprint holds exactly the fields, so an app which checks them
+        // against each other, like a device does, sees one device (see device_profile and the values screen)
+        String settings = "{ ['value.brand'] = 'google', ['value.product'] = 'husky', ['value.device'] = 'husky'," +
+                " ['value.build_id'] = 'AP4A.250105.002', ['value.build_incremental'] = '11861006'," +
+                " ['value.build_type'] = 'user', ['value.build_tags'] = 'release-keys' }";
+        Function<String, String> fields = name -> run(profile, "fakeof('Build." + name + "', '#" + name + "', 'x', {}, " +
+                settings + ")");
+        String pixel = fields.apply("BRAND") + "/" + fields.apply("PRODUCT") + "/" + fields.apply("DEVICE") + ":14/" +
+                fields.apply("ID") + "/" + fields.apply("INCREMENTAL") + ":" + fields.apply("TYPE") + "/" +
+                fields.apply("TAGS");
+        assertEquals("google/husky/husky:14/AP4A.250105.002/11861006:user/release-keys", pixel);
+        assertEquals(pixel, run(properties, "fakeof('Build.FINGERPRINT', '#FINGERPRINT', '" + real + "', {}, " +
+                settings + ")"));
+        for (String key : new String[]{"ro.build.fingerprint", "ro.build.legacy.fingerprint", "ro.system.build.fingerprint",
+                "ro.vendor.build.fingerprint", "ro.bootimage.build.fingerprint"}) {
+            assertEquals(key, pixel, run(properties, "fakeof('SystemProperties.get/device', 'get', '" + real + "', { '" +
+                    key + "' }, " + settings + ")"));
+            assertEquals(key, key + "=" + pixel, area(properties, "BlockGuardOs.open/device", settings, key, real));
+        }
+
         // The release of Build also when the real fingerprint has another one, like of a ROM
         Scripts.run(properties, "CODENAME = 'VanillaIceCream'");
         assertEquals("unknown/unknown/unknown:VanillaIceCream/unknown/unknown:unknown/unknown",

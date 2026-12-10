@@ -94,6 +94,18 @@ public class DeviceValuesScriptTest {
         return Scripts.run(globals, "return fakedevice(paramof(nil, {}), '" + key + "', '" + result + "')").arg1();
     }
 
+    // A param of a hook which reads the settings of a device profile set by the test, like the values screen offers
+    // them, and the property the hook is called for
+    private static String withProfile(String result, String key, String... settings) {
+        StringBuilder lua = new StringBuilder("local settings = {");
+        for (int i = 0; i < settings.length; i += 2)
+            lua.append("['").append(settings[i]).append("'] = '").append(settings[i + 1]).append("',");
+        lua.append("}\n");
+        lua.append("local param = paramof('").append(result).append("', { [0] = '").append(key).append("' })\n");
+        lua.append("param.getSetting = function(self, name) return settings[name] end\n");
+        return lua.toString();
+    }
+
     @Test
     public void propertiesOfTheDeviceAreFaked() throws Exception {
         Globals globals = load("systemproperties_get");
@@ -4549,6 +4561,77 @@ public class DeviceValuesScriptTest {
                 "value.soc_model", "value.soc_manufacturer", "value.sku", "value.odm_sku", "value.strongbox_manufacturer",
                 "value.strongbox_model"})
             assertTrue(key, Scripts.read("device_profile").contains("getSetting('" + key + "')"));
+    }
+
+    // The properties behind the fields of android.os.Build follow the same device profile, so the field of the Build
+    // class and the property agree: a property takes the value of the setting of its group (see DEVICE), and 'unknown'
+    // without one, like the field (see buildFieldsFollowTheDeviceProfile of the fields themselves)
+    @Test
+    public void devicePropertiesFollowTheDeviceProfile() throws Exception {
+        Globals globals = load("systemproperties_get");
+        // property, setting, the value of the profile of a Pixel 8 Pro, which a phone of a maker answers
+        String[][] properties = {
+                {"ro.product.manufacturer", "value.manufacturer", "Google"},
+                {"ro.product.manufacturer_for_attestation", "value.manufacturer", "Google"},
+                {"ro.product.vendor.manufacturer", "value.manufacturer", "Google"},
+                {"ro.product.brand", "value.brand", "google"},
+                {"ro.product.model", "value.model", "Pixel 8 Pro"},
+                {"persist.sys.exif.model", "value.model", "Pixel 8 Pro"},
+                {"ro.product.device", "value.device", "husky"},
+                {"ro.build.product", "value.device", "husky"},
+                {"ro.product.name", "value.product", "husky"},
+                {"ro.product.board", "value.board", "shiba"},
+                {"ro.hardware", "value.hardware", "tensor"},
+                {"ro.boot.hardware", "value.hardware", "tensor"},
+                {"ro.bootloader", "value.bootloader", "slider-1.2-10983700"},
+                {"ro.build.expect.bootloader", "value.bootloader", "slider-1.2-10983700"},
+                {"gsm.version.baseband", "value.radio", "g5300g-230512"},
+                {"ro.build.expect.baseband", "value.radio", "g5300g-230512"},
+                {"ro.soc.manufacturer", "value.soc_manufacturer", "Google"},
+                {"ro.soc.model", "value.soc_model", "Tensor G3"},
+                {"ro.chipname", "value.soc_model", "Tensor G3"},
+                {"ro.boot.hardware.sku", "value.sku", "GLOBAL"},
+                {"ro.boot.product.hardware.sku", "value.odm_sku", "GLOBAL"},
+                {"ro.strongbox.manufacturer", "value.strongbox_manufacturer", "Google"},
+                {"ro.strongbox.model", "value.strongbox_model", "StrongBox"},
+                {"ro.build.id", "value.build_id", "AP4A.250105.002"},
+                {"ro.build.legacy.id", "value.build_id", "AP4A.250105.002"},
+                {"ro.build.display.id", "value.build_id", "AP4A.250105.002"},
+                {"ro.build.version.incremental", "value.build_incremental", "11861006"},
+                {"ro.build.host", "value.build_host", "abfarm730"},
+                {"ro.build.user", "value.build_user", "android-build"},
+                {"ro.build.type", "value.build_type", "user"},
+                {"ro.build.tags", "value.build_tags", "release-keys"}};
+        for (String[] c : properties) {
+            Varargs result = Scripts.run(globals, withProfile("real", c[0], c[1], c[2]) +
+                    "return run(hookof('SystemProperties.get/device', 'get'), param)");
+            assertTrue(c[0], result.arg1().toboolean());
+            assertEquals(c[0], c[2], result.arg(2).tojstring());
+            // Like every value the user sets, a property which is that value already is no restriction
+            assertFalse(c[0], Scripts.run(globals, withProfile(c[2], c[0], c[1], c[2]) +
+                    "return run(hookof('SystemProperties.get/device', 'get'), param)").arg1().toboolean());
+        }
+        // The names of a group agree, like the two names of the maker in the attestation of keys, and a group without
+        // a value is 'unknown' like the field, not the value of another group
+        assertEquals("Google", Scripts.run(globals, withProfile("real", "ro.product.manufacturer_for_attestation",
+                "value.manufacturer", "Google") + "return run(hookof('SystemProperties.get/device', 'get'), param)")
+                .arg(2).tojstring());
+        assertEquals("unknown", Scripts.run(globals, withProfile("real", "ro.product.model",
+                "value.manufacturer", "Google") + "return run(hookof('SystemProperties.get/device', 'get'), param)")
+                .arg(2).tojstring());
+        // The fingerprint of the build is the one Android makes of the profile, so the property holds what the fields
+        // of the profile hold; the release stays the real one
+        String real = "google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.036.A1/11228894:userdebug/dev-keys";
+        String fingerprint = withProfile(real, "ro.build.fingerprint",
+                "value.brand", "google", "value.product", "husky", "value.device", "husky",
+                "value.build_id", "AP4A.250105.002", "value.build_incremental", "11861006",
+                "value.build_type", "user", "value.build_tags", "release-keys");
+        assertEquals("google/husky/husky:14/AP4A.250105.002/11861006:user/release-keys", Scripts.run(globals,
+                fingerprint + "return run(hookof('SystemProperties.get/device', 'get'), param)").arg(2).tojstring());
+        // Of a profile with a value missing, like of a field without a setting
+        assertEquals("unknown/husky/unknown:14/unknown/unknown:unknown/unknown", Scripts.run(globals,
+                withProfile(real, "ro.build.fingerprint", "value.product", "husky") +
+                        "return run(hookof('SystemProperties.get/device', 'get'), param)").arg(2).tojstring());
     }
 
     // Sizes of /proc/meminfo of 2 TB and more, which string.format('%d') of LuaJ wraps, stay whole
