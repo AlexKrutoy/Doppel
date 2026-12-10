@@ -321,6 +321,10 @@ The details are in [hooks.json](app/src/main/assets/hooks.json).
   certificate also holds the model and the patch levels of that model, so set the same model in *Build* of *Fake
   values* and, to the app which reads it, the patch in *Security patch*; a device profile of another model does not
   agree with the certificate.
+* A module which fakes the build for every app to pass Play Integrity (Play Integrity Fix and its kind) gives an app
+  two answers when *Use tracking* names another model: Java reads the profile, which Doppel hooks in the app's
+  process, while native code, a process the app starts itself and other apps read the module. Set the profile, and
+  the patch, to the model the module and the keybox name, so the answers agree.
 * The notch or punch hole of the screen stays: the window insets and the status bar, which layouts use to keep content
   out of it, have its depth, and Android has no insets like these without a cutout, so the cutout itself, its place
   and size, stays too. The framework resources of the screen, which an app can look up by name, still have the real
