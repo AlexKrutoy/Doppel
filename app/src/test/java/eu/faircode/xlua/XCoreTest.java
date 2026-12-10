@@ -1140,16 +1140,25 @@ public class XCoreTest {
     public final TemporaryFolder temp = new TemporaryFolder();
 
     // A folder for the tests of links, which are skipped where links cannot be made, like on Windows without
-    // Developer Mode or an administrator, where making one fails with "A required privilege is not held"
+    // Developer Mode or an administrator, where making one fails with "A required privilege is not held", and where a
+    // system does not resolve a link of a path like Android does: the hooks resolve the path of a call by
+    // getCanonicalPath, which is realpath on Android and follows a link, while the canonical path of a link of Windows
+    // is the link itself, so there a link of the app does not run the script by the path its links lead to
     private Path linkFolder() throws Exception {
         Path folder = temp.getRoot().toPath().toRealPath();
+        Path target = folder.resolve("probe_target");
         Path probe = folder.resolve("probe");
         try {
-            Files.createSymbolicLink(probe, folder);
+            Files.createFile(target);
+            Files.createSymbolicLink(probe, target);
         } catch (java.nio.file.FileSystemException | UnsupportedOperationException ex) {
             org.junit.Assume.assumeNoException("No symbolic links: " + ex.getMessage(), ex);
         }
+        String canonical = probe.toFile().getCanonicalPath();
         Files.delete(probe);
+        Files.delete(target);
+        org.junit.Assume.assumeTrue("A system which resolves the link of a path: " + canonical,
+                canonical.equals(target.toFile().getCanonicalPath()));
         return folder;
     }
 
@@ -1274,6 +1283,9 @@ public class XCoreTest {
     @Test
     public void relativeLinksRunTheScript() throws Throwable {
         Path folder = linkFolder();
+        // The test makes a path of the root of the system by the leading / of the absolute one, which a path of Windows
+        // has not, so a system of another root, like a drive, is tested by the test of the links above only
+        org.junit.Assume.assumeTrue("A path of the root: " + folder, folder.toString().startsWith("/"));
         Path boot = Files.createFile(folder.resolve("boot_id"));
         Path link = Files.createSymbolicLink(folder.resolve("link"), boot);
         Path other = Files.createSymbolicLink(folder.resolve("other"), Files.createFile(folder.resolve("file")));
